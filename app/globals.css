@@ -4553,40 +4553,26 @@ input[type="range"] {
   }
 
   .app-shell > .training-print-document,
-  .app-shell > .boat-planner-shell,
-  .boat-planner-shell > .boat-print-document,
   .print-document {
     display: block !important;
   }
 
-  .boat-planner-shell,
-  .training-print-document,
-  .boat-print-document {
+  .training-print-document {
     height: auto !important;
     margin: 0 !important;
     min-height: 0 !important;
     padding: 0 !important;
   }
 
-  .training-print-document,
-  .boat-print-document {
+  .training-print-document {
     display: contents !important;
-  }
-
-  .boat-planner-shell > *:not(.boat-print-document) {
-    display: none !important;
   }
 
   .training-print-page {
     page: training;
   }
 
-  .print-boat-sheet {
-    page: boat;
-  }
-
-  .training-print-page,
-  .print-boat-sheet {
+  .training-print-page {
     box-sizing: border-box;
     height: auto;
     min-height: 0;
@@ -4594,14 +4580,12 @@ input[type="range"] {
     position: relative;
   }
 
-  .training-print-page:not(:last-child),
-  .print-boat-sheet:not(:last-child) {
+  .training-print-page:not(:last-child) {
     break-after: page;
     page-break-after: always;
   }
 
-  .training-print-page:last-child,
-  .print-boat-sheet:last-child {
+  .training-print-page:last-child {
     break-after: auto;
     page-break-after: auto;
   }
@@ -4644,16 +4628,14 @@ input[type="range"] {
     margin-top: 2px;
   }
 
-  .print-title-row,
-  .boat-print-title {
+  .print-title-row {
     align-items: end;
     display: flex;
     justify-content: space-between;
     padding: 0.17in 0 0.13in;
   }
 
-  .print-title-row h1,
-  .boat-print-title h1 {
+  .print-title-row h1 {
     color: #071d31;
     font-size: 20pt;
     letter-spacing: -0.035em;
@@ -4661,8 +4643,7 @@ input[type="range"] {
     margin: 0.03in 0 0;
   }
 
-  .print-title-row p,
-  .boat-print-title p {
+  .print-title-row p {
     color: #e6353f;
     font-size: 7.5pt;
     font-weight: 700;
@@ -4671,15 +4652,13 @@ input[type="range"] {
     text-transform: uppercase;
   }
 
-  .print-title-row > div:last-child,
-  .boat-print-title > div:last-child {
+  .print-title-row > div:last-child {
     border-left: 1px solid #cfd9e0;
     min-width: 1.45in;
     padding-left: 0.16in;
   }
 
-  .print-title-row > div:last-child span,
-  .boat-print-title > div:last-child span {
+  .print-title-row > div:last-child span {
     color: #687b8d;
     display: block;
     font-size: 6.5pt;
@@ -4687,8 +4666,7 @@ input[type="range"] {
     text-transform: uppercase;
   }
 
-  .print-title-row > div:last-child strong,
-  .boat-print-title > div:last-child strong {
+  .print-title-row > div:last-child strong {
     color: #0a2740;
     display: block;
     font-size: 9pt;
@@ -4981,359 +4959,7 @@ input[type="range"] {
     min-height: 1.2in;
   }
 
-  .boat-print-title {
-    padding: 0.12in 0 0.09in;
-  }
-
-  .boat-print-title h1 {
-    font-size: 17pt;
-  }
-
-  .boat-print-note {
-    align-items: center;
-    background: #eef4f7;
-    border-left: 3px solid #e6353f;
-    display: flex;
-    gap: 0.1in;
-    min-height: 0.31in;
-    padding: 0.05in 0.09in;
-  }
-
-  .boat-print-note b {
-    color: #c93038;
-    font-size: 6.2pt;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .boat-print-note span {
-    color: #294255;
-    font-size: 7.2pt;
-  }
-
-  .dragon-boat-diagram {
-    align-items: stretch;
-    display: grid;
-    grid-template-rows: 0.43in minmax(0, 1fr) 0.26in;
-    height: 4.15in;
-    margin: 0.1in auto 0;
-    position: relative;
-    width: 4.75in;
-  }
-
-  .boat-print-crew .dragon-boat-diagram {
-    grid-template-rows: 0.52in minmax(0, 1fr) 0.3in;
-    height: 5.25in;
-    margin-top: 0.07in;
-    width: 7.3in;
-  }
-
-  .boat-print-crew .dragon-prow {
-    height: 0.57in;
-    width: 1.12in;
-  }
-
-  .boat-print-crew .dragon-hull {
-    gap: 0.025in;
-    padding-left: 0.38in;
-    padding-right: 0.38in;
-  }
-
-  .boat-print-crew .print-seat strong {
-    font-size: 10pt;
-    line-height: 1.12;
-  }
-
-  .boat-print-crew .print-row-number b {
-    font-size: 10pt;
-  }
-
-  .boat-print-crew .print-row-number small,
-  .boat-print-crew .hull-side-label {
-    font-size: 5.6pt;
-  }
-
-  .boat-print-crew .boat-officials span {
-    font-size: 8.5pt;
-  }
-
-  .boat-print-crew .boat-officials b {
-    font-size: 6pt;
-  }
-
-  .boat-officials {
-    background: #f2f6f8;
-    border: 1px solid #cbd7df;
-    display: grid;
-    gap: 0.12in;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    margin-top: 0.08in;
-    padding: 0.07in 0.1in;
-  }
-
-  .boat-officials span,
-  .boat-officials b {
-    display: block;
-    min-width: 0;
-  }
-
-  .dragon-prow {
-    align-items: center;
-    align-self: end;
-    background: #e23a43;
-    clip-path: polygon(50% 0, 82% 30%, 100% 100%, 0 100%, 18% 30%);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    height: 0.48in;
-    justify-content: center;
-    justify-self: center;
-    margin-bottom: -0.04in;
-    position: relative;
-    width: 0.92in;
-    z-index: 2;
-  }
-
-  .dragon-prow::before {
-    background: #fff;
-    border: 1.5px solid #071d31;
-    border-radius: 50%;
-    content: "";
-    height: 0.08in;
-    position: absolute;
-    top: 0.09in;
-    width: 0.08in;
-  }
-
-  .dragon-prow::after {
-    background: #071d31;
-    border-radius: 50%;
-    content: "";
-    height: 0.025in;
-    position: absolute;
-    top: 0.12in;
-    width: 0.025in;
-  }
-
-  .dragon-prow span {
-    display: none;
-  }
-
-  .dragon-prow b,
-  .dragon-stern b {
-    font-size: 5.5pt;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-
-  .dragon-prow b {
-    margin-top: 0.18in;
-  }
-
-  .dragon-hull {
-    background: #fff;
-    border: 0.065in solid #0a2740;
-    border-radius: 38% 38% 16% 16% / 4% 4% 2.5% 2.5%;
-    box-shadow: inset 0 0 0 0.025in #e23a43;
-    display: grid;
-    gap: 0.018in;
-    grid-template-rows: repeat(10, minmax(0, 1fr));
-    padding: 0.25in 0.25in 0.18in;
-    position: relative;
-  }
-
-  .hull-side-label {
-    color: #52697a;
-    font-size: 5.8pt;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    position: absolute;
-    text-transform: uppercase;
-    top: 0.07in;
-  }
-
-  .hull-left-label {
-    left: 0.42in;
-  }
-
-  .hull-right-label {
-    right: 0.42in;
-  }
-
-  .print-boat-row {
-    display: grid;
-    gap: 0.04in;
-    grid-template-columns: minmax(0, 1fr) 0.36in minmax(0, 1fr);
-    min-width: 0;
-  }
-
-  .print-boat-row.inactive {
-    opacity: 0.38;
-  }
-
-  .print-seat {
-    align-items: center;
-    background: #f2f6f8;
-    border: 1px solid #bdcbd5;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    padding: 0.025in 0.045in;
-    text-align: center;
-  }
-
-  .print-seat-left {
-    border-radius: 0.1in 0 0 0.1in;
-  }
-
-  .print-seat-right {
-    border-radius: 0 0.1in 0.1in 0;
-  }
-
-  .print-seat strong {
-    color: #112b3f;
-    display: block;
-    font-size: 6.8pt;
-    line-height: 1.15;
-    max-height: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    width: 100%;
-  }
-
-  .print-seat small {
-    color: #5b7081;
-    display: block;
-    font-size: 4.9pt;
-    line-height: 1.2;
-    margin-top: 0.03in;
-  }
-
-  .print-row-number {
-    align-items: center;
-    background: #0a2740;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-  }
-
-  .print-row-number b {
-    font-size: 8pt;
-  }
-
-  .print-row-number small {
-    color: #b8c9d4;
-    font-size: 4.6pt;
-    text-transform: uppercase;
-  }
-
-  .dragon-stern {
-    align-items: center;
-    color: #e23a43;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-  }
-
-  .dragon-stern span {
-    background: #0a2740;
-    border-radius: 0 0 60% 60%;
-    height: 0.22in;
-    margin-top: -0.02in;
-    order: -1;
-    width: 0.13in;
-  }
-
-  .coach-print-summary {
-    border: 1px solid #cbd7df;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin-top: 0.12in;
-  }
-
-  .coach-print-summary > div {
-    border-right: 1px solid #d7e0e6;
-    min-height: 0.66in;
-    padding: 0.08in;
-    text-align: center;
-  }
-
-  .coach-print-summary > div:last-child {
-    border-right: 0;
-  }
-
-  .coach-print-summary > div:nth-child(4n) {
-    border-right: 0;
-  }
-
-  .coach-print-summary > div:nth-child(n + 5) {
-    border-top: 1px solid #d7e0e6;
-  }
-
-  .coach-print-summary span,
-  .coach-print-summary strong,
-  .coach-print-summary small {
-    display: block;
-  }
-
-  .coach-print-summary span {
-    color: #617688;
-    font-size: 5.5pt;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .coach-print-summary strong {
-    color: #0a2740;
-    font-size: 11pt;
-    margin: 0.03in 0;
-  }
-
-  .coach-print-summary small {
-    color: #617688;
-    font-size: 4.8pt;
-  }
-
-  .boat-print-footer-grid {
-    display: grid;
-    gap: 0.1in;
-    grid-template-columns: 1fr 1fr;
-    margin-top: 0.12in;
-  }
-
-  .boat-print-footer-grid section {
-    background: #f2f6f8;
-    border: 1px solid #cbd7df;
-    min-height: 0.72in;
-    padding: 0.08in 0.1in;
-  }
-
-  .boat-print-footer-grid section.warning {
-    background: #fff7e9;
-    border-color: #e4c98f;
-  }
-
-  .boat-print-footer-grid b {
-    color: #52697a;
-    font-size: 6pt;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .boat-print-footer-grid p {
-    color: #294255;
-    font-size: 7pt;
-    line-height: 1.35;
-    margin: 0.04in 0 0;
-  }
-
-  .training-print-page > .print-page-footer,
-  .print-boat-sheet > .print-page-footer {
+  .training-print-page > .print-page-footer {
     position: static;
   }
 }

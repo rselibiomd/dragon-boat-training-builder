@@ -5,9 +5,7 @@ import CoachToolsShell from "./coach-tools-shell";
 import "./globals.css";
 import "./coach-tools-shell.css";
 import "./no-logo.css";
-import "./boat-print-fix.css";
-import "./boat-print-readable.css";
-import "./boat-print-labels.css";
+import "./boat-print.css";
 import "./boat-coach-prep.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -54,7 +52,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <Script src={`${basePath}/roster-persistence-guard.js`} strategy="beforeInteractive" />
         <Script src={`${basePath}/stroke-review-bridge.js`} strategy="beforeInteractive" />
         {children}
         <CoachToolsShell />
