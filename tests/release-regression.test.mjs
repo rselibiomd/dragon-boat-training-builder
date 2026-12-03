@@ -80,15 +80,16 @@ test("crew print is explicitly weight-free and coach details stay coach-only", (
 });
 
 test("minimal crew lineup enlarges the boat and omits coach-only footer content", async () => {
-  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../app/boat-print.css", import.meta.url), "utf8");
   assert.match(boats, /printVariant === "coach" && <div className="boat-print-footer-grid">/);
   assert.doesNotMatch(boats, /Crew reminder/);
-  assert.match(styles, /\.boat-print-crew \.dragon-boat-diagram[\s\S]*height: 5\.25in;[\s\S]*width: 7\.3in;/);
-  assert.match(styles, /\.boat-print-crew \.print-seat strong[\s\S]*font-size: 10pt;/);
+  assert.match(styles, /\.boat-print-document \.dragon-boat-diagram\s*\{[\s\S]*width: 9\.82in !important;/);
+  assert.match(styles, /\.boat-print-crew \.print-seat strong\s*\{\s*font-size: 11\.5pt !important;/);
 });
 
 test("print and direct export formats share explicit page boundaries", async () => {
   const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const boatPrint = await readFile(new URL("../app/boat-print.css", import.meta.url), "utf8");
   const exportSource = await readFile(new URL("../app/print-export.ts", import.meta.url), "utf8");
   assert.match(page, /Save PDF/);
   assert.match(page, /Save PNG/);
@@ -101,21 +102,35 @@ test("print and direct export formats share explicit page boundaries", async () 
   assert.match(exportSource, /rules\.push\(rule\.cssText\)/);
   assert.match(exportSource, /frame\.contentWindow\?\.requestAnimationFrame/);
   assert.match(exportSource, /while \(pdf\.getNumberOfPages\(\) > renderedPages\.length\)/);
-  assert.match(styles, /\.training-print-page:not\(:last-child\),\s*\.print-boat-sheet:not\(:last-child\)/);
-  assert.match(styles, /page-break-after: always/);
-  assert.match(styles, /\.print-boat-sheet:last-child[\s\S]*page-break-after: auto/);
-  assert.match(styles, /\.training-print-document,\s*\.boat-print-document\s*\{\s*display: contents !important;/);
+  assert.match(styles, /\.training-print-page:not\(:last-child\)\s*\{\s*break-after: page;\s*page-break-after: always;/);
+  assert.match(boatPrint, /\.print-boat-sheet:not\(:last-child\)\s*\{\s*break-after: page;\s*page-break-after: always;/);
+  assert.match(styles, /\.training-print-page:last-child[\s\S]*page-break-after: auto/);
+  assert.match(boatPrint, /\.print-boat-sheet:last-child[\s\S]*page-break-after: auto/);
+  assert.match(styles, /\.training-print-document\s*\{\s*display: contents !important;/);
+  assert.match(boatPrint, /\.boat-print-document\s*\{\s*display: contents !important;/);
   assert.match(styles, /\.training-print-page\s*\{\s*page: training;/);
-  assert.match(styles, /\.print-boat-sheet\s*\{\s*page: boat;/);
-  assert.match(styles, /\.training-print-page,\s*\.print-boat-sheet[\s\S]*height: auto;[\s\S]*overflow: visible;/);
-  assert.match(styles, /\.training-print-page > \.print-page-footer,\s*\.print-boat-sheet > \.print-page-footer\s*\{\s*position: static;/);
-  assert.match(styles, /\.boat-officials\s*\{[\s\S]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
-  assert.match(styles, /\.print-seat strong\s*\{[\s\S]*display: block;[\s\S]*text-overflow: ellipsis;[\s\S]*white-space: nowrap;/);
-  assert.doesNotMatch(styles, /-webkit-line-clamp: 2/);
+  assert.match(boatPrint, /\.print-boat-sheet\s*\{\s*page: boat;/);
+  assert.match(boatPrint, /@page boat\s*\{\s*size: Letter landscape;/);
+  assert.match(styles, /\.training-print-page\s*\{[\s\S]*height: auto;[\s\S]*overflow: visible;/);
+  assert.match(boatPrint, /\.boat-print-document \.print-boat-sheet\s*\{[\s\S]*overflow: hidden !important;/);
+  assert.match(styles, /\.training-print-page > \.print-page-footer\s*\{\s*position: static;/);
+  assert.match(boatPrint, /\.print-boat-sheet > \.print-page-footer\s*\{\s*position: static;/);
+  assert.match(boatPrint, /\.boat-print-document \.boat-officials\s*\{[\s\S]*grid-template-columns: 1fr 1fr !important;/);
+  assert.match(boatPrint, /\.boat-print-document \.print-seat strong\s*\{[\s\S]*display: block !important;[\s\S]*overflow-wrap: anywhere !important;[\s\S]*white-space: normal !important;/);
+  assert.doesNotMatch(styles + boatPrint, /-webkit-line-clamp: 2/);
   assert.match(styles, /\.print-page-footer\s*\{[\s\S]*line-height: 1\.3;[\s\S]*min-height: 0\.18in;[\s\S]*padding-bottom: 0\.02in;/);
-  assert.doesNotMatch(styles, /height: 10\.22in/);
-  assert.doesNotMatch(styles, /height: 7\.88in/);
-  assert.doesNotMatch(styles, /\.print-boat-sheet\s*\{\s*break-after: page/);
+  assert.doesNotMatch(styles + boatPrint, /height: 10\.22in/);
+  assert.doesNotMatch(styles + boatPrint, /height: 7\.88in/);
+  assert.doesNotMatch(boatPrint, /\.print-boat-sheet\s*\{\s*break-after: page/);
+});
+
+test("boat print styles live in one stylesheet", async () => {
+  const layout = await readFile(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(layout, /import "\.\/boat-print\.css";/);
+  assert.doesNotMatch(layout, /boat-print-(fix|readable|labels)\.css/);
+  const globalPrint = styles.slice(styles.lastIndexOf("@media print {"));
+  assert.doesNotMatch(globalPrint, /boat-print|print-boat|dragon-|print-seat|boat-officials|coach-print-summary/);
 });
 
 test("desktop seating keeps the available paddlers at left and supports one-click removal", async () => {

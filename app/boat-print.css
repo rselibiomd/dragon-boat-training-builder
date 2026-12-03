@@ -1,4 +1,313 @@
+/* Boat Planner print and export styles (crew and coach boat sheets).
+   print-export.ts also copies these @media print rules into PDF/PNG exports. */
 @media print {
+  .app-shell > .boat-planner-shell,
+  .boat-planner-shell > .boat-print-document {
+    display: block !important;
+  }
+
+  .boat-planner-shell,
+  .boat-print-document {
+    height: auto !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .boat-print-document {
+    display: contents !important;
+  }
+
+  .boat-planner-shell > *:not(.boat-print-document) {
+    display: none !important;
+  }
+
+  .print-boat-sheet {
+    page: boat;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .print-boat-sheet:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-boat-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .boat-print-title {
+    justify-content: space-between;
+  }
+
+  .boat-print-title h1 {
+    letter-spacing: -0.035em;
+  }
+
+  .boat-print-title p {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .boat-print-title > div:last-child span {
+    display: block;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .boat-print-title > div:last-child strong {
+    display: block;
+  }
+
+  .boat-print-note {
+    border-left: 3px solid #e6353f;
+  }
+
+  .boat-print-note b {
+    color: #c93038;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .boat-print-note span {
+    color: #294255;
+  }
+
+  .dragon-boat-diagram {
+    position: relative;
+  }
+
+  .boat-print-crew .dragon-boat-diagram {
+    margin-top: 0.07in;
+  }
+
+  .boat-print-crew .dragon-hull {
+    padding-left: 0.38in;
+    padding-right: 0.38in;
+  }
+
+  .boat-print-crew .print-row-number small,
+  .boat-print-crew .hull-side-label {
+    font-size: 5.6pt;
+  }
+
+  .boat-officials span,
+  .boat-officials b {
+    display: block;
+    min-width: 0;
+  }
+
+  .dragon-prow {
+    flex-direction: column;
+    justify-content: center;
+    margin-bottom: -0.04in;
+  }
+
+  .dragon-prow span {
+    display: none;
+  }
+
+  .dragon-prow b,
+  .dragon-stern b {
+    font-size: 5.5pt;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .dragon-prow b {
+    margin-top: 0.18in;
+  }
+
+  .hull-side-label {
+    color: #52697a;
+    font-size: 5.8pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    position: absolute;
+    text-transform: uppercase;
+    top: 0.07in;
+  }
+
+  .hull-left-label {
+    left: 0.42in;
+  }
+
+  .hull-right-label {
+    right: 0.42in;
+  }
+
+  .print-boat-row {
+    min-width: 0;
+  }
+
+  .print-boat-row.inactive {
+    opacity: 0.38;
+  }
+
+  .print-seat-left {
+    border-radius: 0.1in 0 0 0.1in;
+  }
+
+  .print-seat-right {
+    border-radius: 0 0.1in 0.1in 0;
+  }
+
+  .print-seat strong {
+    font-size: 6.8pt;
+    line-height: 1.15;
+  }
+
+  .print-seat small {
+    color: #5b7081;
+    display: block;
+    font-size: 4.9pt;
+    line-height: 1.2;
+    margin-top: 0.03in;
+  }
+
+  .print-row-number small {
+    color: #b8c9d4;
+    font-size: 4.6pt;
+    text-transform: uppercase;
+  }
+
+  .dragon-stern span {
+    margin-top: -0.02in;
+    order: -1;
+  }
+
+  .coach-print-summary {
+    border: 1px solid #cbd7df;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 0.12in;
+  }
+
+  .coach-print-summary > div {
+    border-right: 1px solid #d7e0e6;
+    min-height: 0.66in;
+    padding: 0.08in;
+    text-align: center;
+  }
+
+  .coach-print-summary > div:last-child {
+    border-right: 0;
+  }
+
+  .coach-print-summary > div:nth-child(4n) {
+    border-right: 0;
+  }
+
+  .coach-print-summary > div:nth-child(n + 5) {
+    border-top: 1px solid #d7e0e6;
+  }
+
+  .coach-print-summary span,
+  .coach-print-summary strong,
+  .coach-print-summary small {
+    display: block;
+  }
+
+  .coach-print-summary span {
+    color: #617688;
+    font-size: 5.5pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .coach-print-summary strong {
+    color: #0a2740;
+    font-size: 11pt;
+    margin: 0.03in 0;
+  }
+
+  .coach-print-summary small {
+    color: #617688;
+    font-size: 4.8pt;
+  }
+
+  .boat-print-footer-grid {
+    display: grid;
+    gap: 0.1in;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.12in;
+  }
+
+  .boat-print-footer-grid section {
+    background: #f2f6f8;
+    border: 1px solid #cbd7df;
+    min-height: 0.72in;
+    padding: 0.08in 0.1in;
+  }
+
+  .boat-print-footer-grid section.warning {
+    background: #fff7e9;
+    border-color: #e4c98f;
+  }
+
+  .boat-print-footer-grid b {
+    color: #52697a;
+    font-size: 6pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .boat-print-footer-grid p {
+    color: #294255;
+    font-size: 7pt;
+    line-height: 1.35;
+    margin: 0.04in 0 0;
+  }
+
+  .print-boat-sheet > .print-page-footer {
+    position: static;
+  }
+
+  .app-shell > .boat-planner-native {
+    display: block !important;
+  }
+
+  .boat-planner-native {
+    background: #fff !important;
+    color: #102437 !important;
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .boat-planner-native > *:not(.boat-planner-shell) {
+    display: none !important;
+  }
+
+  .boat-planner-native > .boat-planner-shell {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  .boat-planner-native .boat-planner-shell > *:not(.boat-print-document) {
+    display: none !important;
+  }
+
+  .boat-planner-native .boat-print-document {
+    display: contents !important;
+  }
+
+  .boat-planner-native .print-boat-sheet {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+  }
+
   @page boat {
     size: Letter landscape;
     margin: 0.24in 0.3in;
@@ -62,7 +371,6 @@
     margin-top: 0.02in !important;
   }
 
-  /* The crew-facing sheet is intentionally minimal. */
   .boat-print-crew .boat-print-note {
     display: none !important;
   }
@@ -107,7 +415,6 @@
     margin-bottom: 0.015in !important;
   }
 
-  /* Seating board: clarity over decoration. */
   .boat-print-document .dragon-boat-diagram {
     align-items: stretch !important;
     display: grid !important;
@@ -307,7 +614,6 @@
     font-size: 9.5pt !important;
   }
 
-  /* Coach export keeps the same clear board, with compact supporting detail. */
   .boat-print-coach .dragon-hull {
     height: 4.45in !important;
   }
@@ -366,5 +672,38 @@
     font-size: 5.5pt !important;
     line-height: 1.12 !important;
     margin: 0.015in 0 0 !important;
+  }
+
+  .boat-print-document .dragon-prow::before,
+  .boat-print-document .dragon-prow::after {
+    align-self: center !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #667b8c !important;
+    display: block !important;
+    font-size: 6.5pt !important;
+    font-weight: 800 !important;
+    height: auto !important;
+    letter-spacing: 0.12em !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: static !important;
+    text-transform: uppercase !important;
+    top: auto !important;
+    width: auto !important;
+  }
+
+  .boat-print-document .dragon-prow::before {
+    content: "LEFT" !important;
+    grid-column: 1 !important;
+    justify-self: center !important;
+  }
+
+  .boat-print-document .dragon-prow::after {
+    content: "RIGHT" !important;
+    grid-column: 3 !important;
+    justify-self: center !important;
   }
 }
