@@ -174,6 +174,12 @@ const drillPools: Record<Focus | "Catch" | "Exit & Recovery" | "Starts", Drill[]
       objective: "Build the stroke progressively so paddlers feel whole-body connection rather than arm effort.",
       cues: ["Build the body", "Legs and hips", "Drive the boat"],
     },
+    {
+      name: "80/100 Rotation",
+      set: "Paddle 10 strokes at about 80% of normal reach, then 10 strokes at 100% controlled rotation and reach. Keep the spine long, hinge from the hips, and avoid collapsing or over-rotating. Repeat while comparing connection and boat movement.",
+      objective: "Build reach through controlled rotation and a hip hinge rather than arm extension or a collapsed spine.",
+      cues: ["Rotate, then reach", "Stay long"],
+    },
   ],
   Endurance: [
     {

@@ -30,6 +30,7 @@ test("Release 2 uses the corrected progression and active drill governance", () 
   assert.doesNotMatch(page, /Frankenstein/);
   assert.doesNotMatch(page, /7-Up/);
   assert.match(page, /Pause Before the Catch/);
+  assert.match(page, /80\/100 Rotation/);
   assert.match(page, /Diagnostic drill selector/);
   assert.match(page, /intervalTotalSeconds/);
   assert.match(page, /Technical stop condition/);
