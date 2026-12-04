@@ -206,6 +206,12 @@ const drillPools: Record<Focus | "Catch" | "Exit & Recovery" | "Starts", Drill[]
       objective: "Teach the crew to change rate as one unit instead of accelerating individually.",
       cues: ["Rate up together", "Keep the length", "One rhythm"],
     },
+    {
+      name: "7-Up",
+      set: "Whole boat takes 1 stroke, returns to the front and lets the boat glide. Then 2 continuous strokes and reset at the front. Build to 3, 4, 5, 6, then 7, keeping the first stroke clean before adding more.",
+      objective: "Build shared timing and a clean reset at the front before adding continuous strokes.",
+      cues: ["Together first", "Match the front"],
+    },
   ],
   Power: [
     {
@@ -231,6 +237,12 @@ const drillPools: Record<Focus | "Catch" | "Exit & Recovery" | "Starts", Drill[]
       set: "Turn paddles upside down and move through the stroke. Find resistance instead of rushing through it. Turn paddles back and take 20 strokes with full blades and the same heavy-water feeling.",
       objective: "Reinforce that effective power begins with connection to heavy water.",
       cues: ["Find heavy water", "Bury first", "Body drives the boat"],
+    },
+    {
+      name: "Frankenstein",
+      set: "At a low rate, paddlers keep their elbows straight so the paddle moves only through core rotation and cycling legs and hips. Use a short block, then return to normal paddling and keep the same body-led feel.",
+      objective: "Create reach and power through rotation and the lower body rather than arm movement.",
+      cues: ["No arms, rotate", "Show your back"],
     },
   ],
   Speed: [
@@ -343,6 +355,10 @@ const DIAGNOSTICS: Diagnostic[] = [
   { issue: "The paddle swings away from the boat", drill: { name: "Paddle Path Correction", set: "Keep the top hand up and in front of the face. Keep the bottom-hand thumb close to the side of the boat through short controlled strokes.", objective: "Keep the paddle path compact and aligned with the hull.", cues: ["Top hand in front"] }, why: "A compact hand path reduces lateral movement and makes the recovery easier to time." },
   { issue: "Power is coming mostly from the arms", drill: drillPools.Power[0], why: "The progressive body sequence lets paddlers compare arm effort with whole-body force transfer." },
   { issue: "Exits are late or shovelling water", drill: drillPools["Exit & Recovery"][0], why: "The downward-and-outward exit removes the negative blade angle before it disrupts recovery timing." },
+  { issue: "Paddlers lunge and drop body weight toward the water", drill: { name: "Rotation — Lunging", set: "Watch for arm reach followed by the body falling toward the water without hip or waist rotation. Rebuild the reach from the hips with the outside arm parallel to the water and gunnel, using short controlled sets.", objective: "Replace a falling reach with controlled rotation and core support.", cues: ["Rotate, do not fall"] }, why: "Naming the fall separates real rotation from body weight dropping, so the paddler can feel the difference." },
+  { issue: "Paddlers over-rotate, with the top arm bent or behind the head", drill: { name: "Over Rotation", set: "Check core position and rotation at the hips. Keep the arms from following too far behind the body so the paddle does not hit the boat before entry. Take short sets at a controlled rate.", objective: "Find a controlled amount of rotation that still sets up a clean entry.", cues: ["Control rotation"] }, why: "Limiting rotation to what the hips can control keeps the entry clean and the top arm in front." },
+  { issue: "Paddlers cannot feel where their rotation should stop", drill: { name: "Hand on Your Back", set: "Even-numbered paddlers hold a hand behind the paddler ahead at the upright point. Paddlers take strokes without their back touching the hand behind them, then swap.", objective: "Give paddlers a physical marker for the end of rotation.", cues: ["Stop before you hit"] }, why: "Touch feedback shows over-rotation more clearly than verbal cues alone." },
+  { issue: "The top hand drifts away from the body", drill: { name: "Hand on Forehead", set: "The paddler puts the top hand on the forehead and keeps it there through the stroke. This exaggerates an over-bent top arm so the paddler feels what not to do, then returns to a normal grip.", objective: "Make a poor top-arm shape obvious so the paddler can correct it.", cues: ["Notice the bad shape"] }, why: "Exaggerating the fault briefly makes the correct top-arm position easier to find." },
 ];
 
 function defaultInterval(focus: Focus, crew: Crew): IntervalPlan {
