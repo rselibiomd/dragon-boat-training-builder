@@ -27,9 +27,14 @@ test("Release 1 trust controls remain present", () => {
 test("Release 2 uses the corrected progression and active drill governance", () => {
   assert.match(page, /\["Stability", "Technique", "Endurance", "Power", "Speed"\]/);
   assert.match(page, /Timing is coached in every phase/);
-  assert.doesNotMatch(page, /Frankenstein/);
-  assert.doesNotMatch(page, /7-Up/);
+  assert.match(page, /Frankenstein/);
+  assert.match(page, /7-Up/);
   assert.match(page, /Pause Before the Catch/);
+  assert.match(page, /80\/100 Rotation/);
+  assert.match(page, /Rotation — Lunging/);
+  assert.match(page, /Over Rotation/);
+  assert.match(page, /Hand on Your Back/);
+  assert.match(page, /Hand on Forehead/);
   assert.match(page, /Diagnostic drill selector/);
   assert.match(page, /intervalTotalSeconds/);
   assert.match(page, /Technical stop condition/);

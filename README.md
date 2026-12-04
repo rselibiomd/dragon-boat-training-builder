@@ -26,7 +26,7 @@ Timing is coached in every phase. It is a technical standard, not a separate sea
 
 - **Active:** appropriate for normal recommendation when it matches the observed issue.
 - **Limited-use:** requires additional coach judgment or safety control. Examples include Paddling Blind and Upside Down Paddle.
-- **Retired:** retained only in historical references and excluded from active recommendation. The current cue-card document removes the retired drills and uses Pause Before the Catch and 80/100 Rotation instead.
+- **Retired:** retained only in historical references and excluded from active recommendation. No drill is currently retired; 80/100 Rotation and Pause Before the Catch from the current cue cards are both in the active library.
 
 ## Boat Intelligence 2.0
 
