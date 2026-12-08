@@ -142,3 +142,8 @@ test("every generated boat keeps ten consecutive usable rows for smaller crews",
   assert.doesNotMatch(boats, /function activeRows\(/);
   assert.doesNotMatch(boats, /You need at least \$\{boatCount \* 10\} participating paddlers/);
 });
+
+test("Speed default rate matches the 2027 race-pace target of 69 spm", () => {
+  assert.match(page, /const targetRate = focus === "Speed" \? 69 :/);
+  assert.doesNotMatch(page, /focus === "Speed" \? 78/);
+});

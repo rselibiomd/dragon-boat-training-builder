@@ -362,7 +362,7 @@ const DIAGNOSTICS: Diagnostic[] = [
 ];
 
 function defaultInterval(focus: Focus, crew: Crew): IntervalPlan {
-  const targetRate = focus === "Speed" ? 78 : focus === "Power" ? 66 : focus === "Endurance" ? 62 : 58;
+  const targetRate = focus === "Speed" ? 69 : focus === "Power" ? 66 : focus === "Endurance" ? 62 : 58;
   const targetRpe = focus === "Speed" ? 8 : focus === "Power" ? 7 : focus === "Endurance" ? 6 : 5;
   return {
     unit: "time",
