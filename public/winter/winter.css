@@ -1,0 +1,117 @@
+:root {
+  --ink: #10283a;
+  --muted: #4d6274;
+  --line: #d3dee7;
+  --surface: #ffffff;
+  --canvas: #f3f7fa;
+  --accent: #ff484f;
+  --accent-text: #b4232a;
+  --flag: #fff4e5;
+  --flag-line: #f0b25a;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef5f9;
+    --muted: #a8bdca;
+    --line: #294255;
+    --surface: #0b2234;
+    --canvas: #051522;
+    --accent-text: #ff8a8f;
+    --flag: #2b2410;
+    --flag-line: #a07a2c;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  margin: 0;
+}
+
+.skip { left: -999px; position: absolute; }
+.skip:focus { background: var(--surface); left: 8px; padding: 8px 12px; top: 8px; z-index: 10; }
+
+.top, main, .foot { margin: 0 auto; max-width: 720px; padding: 0 16px; }
+.top { padding-top: 24px; }
+.top h1 { font-size: 1.75rem; line-height: 1.2; margin: 4px 0 8px; }
+.lede { color: var(--muted); margin: 0 0 8px; }
+.eyebrow { color: var(--accent-text); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; margin: 0; text-transform: uppercase; }
+.status { border-left: 4px solid var(--flag-line); background: var(--flag); font-size: 0.9rem; margin: 12px 0 0; padding: 8px 12px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin: 16px 0;
+  padding: 16px;
+}
+
+.card h2, .card h3 { margin: 0 0 6px; }
+.card h2 { font-size: 1.15rem; }
+.card h3 { font-size: 1.05rem; }
+.card ul { margin: 8px 0 0; padding-left: 20px; }
+.card li { margin: 4px 0; }
+
+details > summary { cursor: pointer; list-style: none; min-height: 44px; display: flex; align-items: center; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary h2, details > summary h3 { margin: 0; }
+details > summary::after { content: "+"; font-size: 1.4rem; margin-left: auto; color: var(--accent-text); }
+details[open] > summary::after { content: "−"; }
+
+.picker { align-items: end; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+.picker select { min-width: 0; width: 100%; }
+.picker button { white-space: nowrap; }
+.picker label { font-weight: 600; grid-column: 1 / -1; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 8px 0 0; }
+
+select, input[type="number"], input[type="text"], button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+button { border-color: var(--accent); cursor: pointer; font-weight: 700; }
+button.secondary { border-color: var(--line); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.week-head h2 { font-size: 1.35rem; margin: 4px 0; }
+.week-head p { margin: 4px 0; }
+.flag { background: var(--flag); border-left: 4px solid var(--flag-line); padding: 8px 12px; }
+.session .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 6px; }
+.session.is-test { border-color: var(--accent); border-width: 2px; }
+.spread { color: var(--muted); font-size: 0.9rem; }
+
+.log-row { border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 8px; grid-template-columns: auto 1fr 1fr; margin: 0 0 10px; padding: 10px 12px; }
+.log-row legend { font-weight: 700; padding: 0 4px; }
+.log-row label { display: grid; font-size: 0.85rem; gap: 2px; }
+.log-row .check { align-items: center; display: flex; gap: 8px; font-size: 1rem; }
+.log-row .check input { height: 24px; width: 24px; }
+.log-row .note { grid-column: 1 / -1; }
+.log-row input[type="number"] { width: 100%; }
+.total { font-weight: 700; }
+.actions { display: grid; gap: 8px; }
+.notice { color: var(--accent-text); font-weight: 600; min-height: 1.5em; }
+.rpe { list-style: none; padding-left: 0; }
+
+.foot { color: var(--muted); font-size: 0.85rem; padding-bottom: 32px; }
+
+@media (min-width: 560px) {
+  .actions { grid-template-columns: 1fr 1fr; }
+}
+
+@media print {
+  :root { --ink: #000; --muted: #333; --surface: #fff; --canvas: #fff; }
+  .picker, .actions, .skip, .notice, #logTitle ~ .hint { display: none; }
+  details > * { display: block; }
+  details > summary::after { content: ""; }
+  .card { break-inside: avoid; border-color: #999; }
+}
