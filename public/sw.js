@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kdbc-coach-tools-v12-race-pace-69';
+const CACHE_NAME = 'kdbc-coach-tools-v13-season-calendar';
 const APP_ROOT = '/dragon-boat-training-builder/';
 const CORE = [
   APP_ROOT,
