@@ -28,6 +28,10 @@ Timing is coached in every phase. It is a technical standard, not a separate sea
 - **Limited-use:** requires additional coach judgment or safety control. Examples include Paddling Blind and Upside Down Paddle.
 - **Retired:** retained only in historical references and excluded from active recommendation. No drill is currently retired; 80/100 Rotation and Pause Before the Catch from the current cue cards are both in the active library.
 
+### 2027 season calendar
+
+The Training Builder reads the practice date against the 2027 season plan (`app/season-calendar.ts`): Foundation winter weeks 1 to 12 from 1 February (paddlers follow the Sagwan Training Hub; club fitness test weeks are flagged), on-water weeks 1 to 20 from 26 April, and the Ottawa, Montreal, Cornwall Waterfest and Carleton Place festivals. It shows the week, phase, planned rate (race pace 69 spm) and the countdown to the next festival. Coaches apply the suggested focus and festival timing with one button; nothing changes automatically. Cornwall and Carleton Place dates are estimates until organizers publish them.
+
 ## Boat Intelligence 2.0
 
 The boat planner treats recorded safety, side, availability, event-eligibility, row, must-pair, avoid-pair, and locked-seat constraints as higher priority than performance optimization.
