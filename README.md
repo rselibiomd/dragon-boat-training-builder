@@ -30,11 +30,7 @@ Timing is coached in every phase. It is a technical standard, not a separate sea
 
 ### 2027 season calendar
 
-The Training Builder reads the practice date against the 2027 season plan (`app/season-calendar.ts`): Foundation winter weeks 1 to 12 from 1 February, on-water weeks 1 to 20 from 26 April, and the Ottawa, Montreal, Cornwall Waterfest and Carleton Place festivals. It shows the week, phase, planned rate (race pace 69 spm) and the countdown to the next festival. Coaches apply the suggested focus and festival timing with one button; nothing changes automatically. Cornwall and Carleton Place dates are estimates until organizers publish them.
-
-### Winter Foundation page (paddler-facing)
-
-`public/winter/` is a standalone page at `/winter/` for the self-directed Foundation phase (1 February to 25 April 2027): blocks A, B and C, two strength and two aerobic sessions a week, prehab every session, a lighter fourth week in each block, test days in weeks 1, 6 and 12, RPE and pain rules. Paddlers log done, minutes, RPE and a note on their own phone and copy a weekly summary to their coach; nothing is sent automatically. Session content lives in `public/winter/winter-data.js` and is a coaching draft until the coaching team approves it.
+The Training Builder reads the practice date against the 2027 season plan (`app/season-calendar.ts`): Foundation winter weeks 1 to 12 from 1 February (paddlers follow the Sagwan Training Hub; club fitness test weeks are flagged), on-water weeks 1 to 20 from 26 April, and the Ottawa, Montreal, Cornwall Waterfest and Carleton Place festivals. It shows the week, phase, planned rate (race pace 69 spm) and the countdown to the next festival. Coaches apply the suggested focus and festival timing with one button; nothing changes automatically. Cornwall and Carleton Place dates are estimates until organizers publish them.
 
 ## Boat Intelligence 2.0
 

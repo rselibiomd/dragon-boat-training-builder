@@ -3,7 +3,7 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import BoatPlanner from "./boat-planner";
 import type { PrintExportFormat } from "./print-export";
-import { RACE_PACE_SPM, SEASON_YEAR, formatFestivalDates, seasonContext, snapFestivalWeeks } from "./season-calendar";
+import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, seasonContext, snapFestivalWeeks } from "./season-calendar";
 import { DATA_SCHEMA_VERSION, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
 
 type Focus = "Stability" | "Technique" | "Endurance" | "Power" | "Speed";
@@ -1148,7 +1148,7 @@ export default function Home() {
             <div className="section-heading">
               <div><h2 id="season-calendar-title">{SEASON_YEAR} season calendar</h2><strong>{
                 season.stage === "water" ? `Water week ${season.week} · ${season.plan.phase}`
-                : season.stage === "foundation" ? `Winter week ${season.week} · Block ${season.block.block}: ${season.block.name}`
+                : season.stage === "foundation" ? `Winter week ${season.week} · Off water`
                 : season.stage === "pre-season" ? `Pre-season · Foundation starts 1 Feb (${Math.ceil(season.daysToFoundation / 7)} weeks)`
                 : season.stage === "post-season" ? "After the 2027 calendar"
                 : "Pick a practice date"
@@ -1156,7 +1156,7 @@ export default function Home() {
               <span aria-hidden="true">▤</span>
             </div>
             {season.stage === "water" && <p className="season-detail">{season.plan.theme}. Suggested focus: <b>{season.plan.focus}</b>. Planned rate: {season.plan.rate} spm (race pace {RACE_PACE_SPM}).</p>}
-            {season.stage === "foundation" && <p className="season-detail">Off-water, self-directed block: {season.block.focus}.{season.testWeek ? " Fitness test week." : ""} Water week 1 starts in {Math.ceil(season.daysToWater / 7)} weeks.</p>}
+            {season.stage === "foundation" && <p className="season-detail">Paddlers train on their own with the <a href={WINTER_PROGRAM.url} rel="noopener noreferrer" target="_blank">{WINTER_PROGRAM.name}</a>.{season.testWeek ? " Club fitness test week." : ""} Water week 1 starts in {Math.ceil(season.daysToWater / 7)} weeks.</p>}
             {(season.stage === "water" || season.stage === "foundation" || season.stage === "pre-season") && season.nextFestival && <p className="season-detail">Next festival: <b>{season.nextFestival.name}</b>, {formatFestivalDates(season.nextFestival)}{season.nextFestival.tentative ? " (date estimated)" : ""} · {season.nextFestival.underway ? "racing now" : season.nextFestival.daysAway < 7 ? `in ${season.nextFestival.daysAway} day${season.nextFestival.daysAway === 1 ? "" : "s"}` : `in ${season.nextFestival.weeksAway} week${season.nextFestival.weeksAway === 1 ? "" : "s"}`}</p>}
             {season.stage === "water" && <button className="season-apply" onClick={applySeasonCalendar} type="button">Use this week&apos;s focus and festival timing</button>}
           </section>

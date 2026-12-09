@@ -19,14 +19,6 @@ export type WaterWeek = {
   focus: SeasonFocus;
 };
 
-export type FoundationBlock = {
-  block: string;
-  name: string;
-  firstWeek: number;
-  lastWeek: number;
-  focus: string;
-};
-
 export const SEASON_YEAR = 2027;
 export const RACE_PACE_SPM = 69;
 export const FOUNDATION_START = "2027-02-01";
@@ -41,11 +33,9 @@ export const FESTIVALS: Festival[] = [
   { name: "Carleton Place", start: "2027-09-11", end: "2027-09-11", tentative: true },
 ];
 
-export const FOUNDATION_BLOCKS: FoundationBlock[] = [
-  { block: "A", name: "Movement and base", firstWeek: 1, lastWeek: 4, focus: "Prehab, posture, hip hinge, rotation control, steady aerobic work" },
-  { block: "B", name: "Strength", firstWeek: 5, lastWeek: 8, focus: "Leg drive, trunk and pulling strength, shoulder care" },
-  { block: "C", name: "Paddling-specific", firstWeek: 9, lastWeek: 12, focus: "Rotation under load, power endurance, erg or paddle-specific work" },
-];
+// The winter program is the Sagwan Training Hub (Nico, 9 Dec 2026). Each paddler's hub week
+// follows their own completed sessions, so the calendar links to the hub instead of naming a hub phase.
+export const WINTER_PROGRAM = { name: "Sagwan Training Hub", url: "https://sagwanathletics.com/training" };
 
 export const WATER_WEEKS: WaterWeek[] = [
   { week: 1, phase: "Technique and Endurance", theme: "Shared stroke model", rate: "50 to 58", focus: "Technique" },
@@ -90,7 +80,7 @@ export type NextFestival = Festival & { daysAway: number; weeksAway: number; und
 export type SeasonContext =
   | { stage: "invalid" }
   | { stage: "pre-season"; daysToFoundation: number; nextFestival: NextFestival | null }
-  | { stage: "foundation"; week: number; block: FoundationBlock; testWeek: boolean; daysToWater: number; nextFestival: NextFestival | null }
+  | { stage: "foundation"; week: number; testWeek: boolean; daysToWater: number; nextFestival: NextFestival | null }
   | { stage: "water"; week: number; plan: WaterWeek; nextFestival: NextFestival | null }
   | { stage: "post-season" };
 
@@ -115,12 +105,11 @@ export function seasonContext(date: string): SeasonContext {
   if (toFoundation > 0) return { stage: "pre-season", daysToFoundation: toFoundation, nextFestival: upcoming };
   if (sinceWater < 0) {
     const week = Math.floor(-toFoundation / 7) + 1;
-    const block = FOUNDATION_BLOCKS.find((item) => week >= item.firstWeek && week <= item.lastWeek) ?? FOUNDATION_BLOCKS[FOUNDATION_BLOCKS.length - 1];
     const testWeek = FITNESS_TEST_WEEKS.some((start) => {
       const offset = daysBetween(start, date);
       return offset !== null && offset >= 0 && offset < 7;
     });
-    return { stage: "foundation", week, block, testWeek, daysToWater: -sinceWater, nextFestival: upcoming };
+    return { stage: "foundation", week, testWeek, daysToWater: -sinceWater, nextFestival: upcoming };
   }
   if (toEnd < 0) return { stage: "post-season" };
   const week = Math.min(WATER_WEEKS.length, Math.floor(sinceWater / 7) + 1);

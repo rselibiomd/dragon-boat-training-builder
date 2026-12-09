@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { FESTIVALS, RACE_PACE_SPM, WATER_WEEKS, formatFestivalDates, nextFestival, seasonContext, snapFestivalWeeks } from "../app/season-calendar.ts";
+import { FESTIVALS, RACE_PACE_SPM, WATER_WEEKS, WINTER_PROGRAM, formatFestivalDates, nextFestival, seasonContext, snapFestivalWeeks } from "../app/season-calendar.ts";
 
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 const WEEKS = [12, 8, 6, 4, 3, 2, 1, 0];
@@ -19,20 +19,19 @@ test("dates before 1 Feb 2027 are pre-season", () => {
   assert.equal(ctx.nextFestival.name, "Ottawa");
 });
 
-test("winter weeks map to Foundation blocks and test weeks", () => {
+test("winter weeks point to the Sagwan Training Hub and flag club test weeks", () => {
+  assert.equal(WINTER_PROGRAM.url, "https://sagwanathletics.com/training");
   const first = seasonContext("2027-02-01");
   assert.equal(first.stage, "foundation");
   assert.equal(first.week, 1);
-  assert.equal(first.block.block, "A");
   assert.equal(first.testWeek, true);
-  const mid = seasonContext("2027-03-10");
-  assert.equal(mid.block.block, "B");
-  assert.equal(mid.testWeek, true);
+  assert.equal("block" in first, false);
+  assert.equal(seasonContext("2027-03-10").testWeek, true);
   const last = seasonContext("2027-04-25");
   assert.equal(last.week, 12);
-  assert.equal(last.block.block, "C");
   assert.equal(last.testWeek, true);
   assert.equal(seasonContext("2027-04-12").testWeek, false);
+  assert.match(page, /WINTER_PROGRAM\.url/);
 });
 
 test("water weeks follow the season plan", () => {

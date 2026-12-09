@@ -638,8 +638,14 @@ input[type="range"] {
   margin: 6px 0 0;
 }
 
-.season-detail b {
+.season-detail b,
+.season-detail a {
   color: var(--text);
+}
+
+.season-detail a {
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .season-apply {
