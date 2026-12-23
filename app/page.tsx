@@ -2,13 +2,14 @@
 
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import BoatPlanner from "./boat-planner";
+import Icon from "./icons";
+import { DIAGNOSTICS, drillPools, sharedDrills, type Drill, type Focus } from "./drills";
 import type { PrintExportFormat } from "./print-export";
 import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, plannedRateCap, seasonContext, snapFestivalWeeks } from "./season-calendar";
 import TimeTrialsPanel from "./time-trials-panel";
 import { STROKE_REVIEWS_KEY, TIME_TRIALS_KEY } from "./time-trials";
 import { attachReview, DATA_SCHEMA_VERSION, localDay, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
 
-type Focus = "Stability" | "Technique" | "Endurance" | "Power" | "Speed";
 type LegacyFocus = "Connection" | "Timing";
 type Crew = "Foundational" | "Performance" | "Mixed";
 type Emphasis = "Auto" | "Stability" | "Catch" | "Timing" | "Connection" | "Exit & Recovery" | "Starts";
@@ -24,14 +25,6 @@ type IntervalPlan = {
   targetRpe: number;
   paceSecondsPer100m: number;
   stopCondition: string;
-};
-
-type Drill = {
-  name: string;
-  set: string;
-  objective: string;
-  cues: string[];
-  status?: "active" | "limited";
 };
 
 type SessionBlock = {
@@ -79,12 +72,6 @@ type PracticeReview = {
   savedAt: string;
 };
 
-type Diagnostic = {
-  issue: string;
-  drill: Drill;
-  why: string;
-};
-
 type TrainingPrintVariant = "run-sheet" | "detailed";
 type TrainingDisplay = "builder" | "timeline" | "cards" | "compact";
 export type ConsoleTheme = "dark" | "light" | "neo";
@@ -124,247 +111,6 @@ const focusCopy: Record<Focus, { drill: string; main: string; cue: string }> = {
     cue: "Add rate only when power stays connected",
   },
 };
-
-const drillPools: Record<Focus | "Catch" | "Exit & Recovery" | "Starts", Drill[]> = {
-  Stability: [
-    {
-      name: "Tall Paddling for Breathing",
-      set: "Crunch into a tight ball and take 5 deep breaths. Sit tall and take 5 deep breaths. Compare the difference, then paddle 2 minutes while maintaining the taller posture.",
-      objective: "Show how posture supports breathing, stability, and sustainable movement.",
-      cues: ["Sit tall to breathe", "Long spine", "Hinge from the hips"],
-    },
-    {
-      name: "Sectional Paddling",
-      set: "Build boat speed and let it run. Paddle by seat pairs or sections: front 4, middle 4, back 6; then front half and back half. Rejoin the whole crew without changing the hull balance.",
-      objective: "Develop section awareness while keeping the boat stable as paddlers enter and leave the stroke cycle.",
-      cues: ["Watch the front", "Stay in unison", "Keep the hull quiet"],
-    },
-    {
-      name: "Paddling Blind",
-      status: "limited",
-      set: "Take 10 strokes to establish boat speed. On the call, paddlers close their eyes and feel the hull and crew rhythm. Begin slower than normal; repeat only as control improves.",
-      objective: "Improve balance and boat feel by reducing reliance on visual timing.",
-      cues: ["Feel the boat", "Trust the rhythm", "Stay centred"],
-    },
-    {
-      name: "Hang Time — Float It Back",
-      set: "Use a 2:1 or 3:1 rhythm: normal drive through the water, then float the paddle back to the front. Compare 20 rushed recoveries with 20 strokes that allow the boat to glide.",
-      objective: "Create stability and glide by removing unnecessary movement during recovery.",
-      cues: ["Let it run", "Feel the glide", "Quiet recovery"],
-    },
-  ],
-  Technique: [
-    {
-      name: "Push and Pull",
-      set: "Start with the blade fully buried at the front. Pull through with best technique. At the exit, keep the blade in the water and move it back to the front. Repeat slowly, then transfer the same loaded feeling into normal strokes.",
-      objective: "Help paddlers feel continuous blade load and recognize when pressure slips.",
-      cues: ["Feel the water", "Do not lose the load", "Blade buried before pressure"],
-    },
-    {
-      name: "Find Your Entry Point",
-      set: "Place the blade fully buried at the exit and move it through the water toward the catch. Mark the natural reach point on the gunnel, then use that point during normal recovery.",
-      objective: "Find effective reach and entry without collapsing or overreaching.",
-      cues: ["Find your point"],
-    },
-    {
-      name: "Upside Down Paddle",
-      status: "limited",
-      set: "Turn paddles upside down and move through the stroke slowly. Search for resistance instead of pushing through. Turn paddles back and reproduce the same heavy-water feeling with a fully buried blade.",
-      objective: "Heighten awareness of heavy water, blade loading, and pressure transfer.",
-      cues: ["Find heavy water", "Load before drive", "Do not slip"],
-    },
-    {
-      name: "Use Your Body",
-      set: "Take 10 strokes hands only; 10 hands and arms; 10 adding shoulders; 10 adding core rotation; 10 adding hip rotation; and 10 adding heel pressure and hip cycling. Briefly explain each layer.",
-      objective: "Build the stroke progressively so paddlers feel whole-body connection rather than arm effort.",
-      cues: ["Build the body", "Legs and hips", "Drive the boat"],
-    },
-    {
-      name: "80/100 Rotation",
-      set: "Paddle 10 strokes at about 80% of normal reach, then 10 strokes at 100% controlled rotation and reach. Keep the spine long, hinge from the hips, and avoid collapsing or over-rotating. Repeat while comparing connection and boat movement.",
-      objective: "Build reach through controlled rotation and a hip hinge rather than arm extension or a collapsed spine.",
-      cues: ["Rotate, then reach", "Stay long"],
-    },
-  ],
-  Endurance: [
-    {
-      name: "Pause Before the Catch",
-      set: "Hold paddles just above the water at full setup. On command, take 1 clean stroke and reset together. Build to short continuous sequences, then carry the same patience into sustained paddling.",
-      objective: "Protect front-end patience and shared timing before adding duration.",
-      cues: ["Hold the front"],
-    },
-    {
-      name: "Part Paddling",
-      set: "Build boat speed and let it run. Two paddlers at a time take 10 strokes with their seat partner, moving from seat 1 through seat 10 and back. Repeat with groups of 4, halves, or odds and evens.",
-      objective: "Make section timing visible and teach paddlers to match the boat before adding effort.",
-      cues: ["See the boat", "Stay together", "Match the front"],
-    },
-    {
-      name: "Pause Strokes",
-      set: "Hold paddles just above the water. On command, take 1 stroke and reset to the starting position. Repeat, then build to 2, 3, and up to 10 continuous strokes. Rest shoulders between sets.",
-      objective: "Develop patience at the front and a shared start to every stroke sequence.",
-      cues: ["Hold the front", "Reset together", "Bury first"],
-    },
-    {
-      name: "Stroke Rate",
-      set: "Paddle slowly for 10 strokes. On the call “3-2-1-Up,” increase rate together for 10 strokes. Return to the slower rhythm and repeat several times without losing length.",
-      objective: "Teach the crew to change rate as one unit instead of accelerating individually.",
-      cues: ["Rate up together", "Keep the length", "One rhythm"],
-    },
-    {
-      name: "7-Up",
-      set: "Whole boat takes 1 stroke, returns to the front and lets the boat glide. Then 2 continuous strokes and reset at the front. Build to 3, 4, 5, 6, then 7, keeping the first stroke clean before adding more.",
-      objective: "Build shared timing and a clean reset at the front before adding continuous strokes.",
-      cues: ["Together first", "Match the front"],
-    },
-  ],
-  Power: [
-    {
-      name: "Use Your Body",
-      set: "Take 10 strokes hands only; 10 hands and arms; 10 adding shoulders; 10 adding core rotation; 10 adding hip rotation; and 10 adding heel pressure and hip cycling. Explain the change in force between layers.",
-      objective: "Show how progressively adding the body increases force without simply pulling harder with the arms.",
-      cues: ["Build the body", "Legs and hips", "Drive the boat"],
-    },
-    {
-      name: "Legs Cycling",
-      set: "Try paddle-side foot forward, non-paddle-side foot forward, both legs behind, then both legs forward. Paddle briefly in each position and ask how the force transfer changes. Finish in the strongest stable position.",
-      objective: "Help paddlers feel how leg position and hip cycling contribute to force production.",
-      cues: ["Push the floor", "Stable seat", "Legs connect to the blade"],
-    },
-    {
-      name: "Push and Pull",
-      set: "Start with the blade fully buried at the front. Pull through with best technique. Keep the blade in the water at the exit and move it back to the front. Repeat, then apply the same load to 10 strong normal strokes.",
-      objective: "Develop force against loaded water while preventing blade slip.",
-      cues: ["Feel the water", "Do not lose the load", "Heavy before hard"],
-    },
-    {
-      name: "Upside Down Paddle",
-      set: "Turn paddles upside down and move through the stroke. Find resistance instead of rushing through it. Turn paddles back and take 20 strokes with full blades and the same heavy-water feeling.",
-      objective: "Reinforce that effective power begins with connection to heavy water.",
-      cues: ["Find heavy water", "Bury first", "Body drives the boat"],
-    },
-    {
-      name: "Frankenstein",
-      set: "At a low rate, paddlers keep their elbows straight so the paddle moves only through core rotation and cycling legs and hips. Use a short block, then return to normal paddling and keep the same body-led feel.",
-      objective: "Create reach and power through rotation and the lower body rather than arm movement.",
-      cues: ["No arms, rotate", "Show your back"],
-    },
-  ],
-  Speed: [
-    {
-      name: "Stroke Rate",
-      set: "Paddle slowly for 10 strokes. On “3-2-1-Up,” increase rate together for 10 strokes. Repeat, adding rate only while the crew preserves length, blade depth, and timing.",
-      objective: "Increase stroke rate as one crew without shortening or rushing the front end.",
-      cues: ["Rate up together", "Quick air, patient catch", "Keep the length"],
-    },
-    {
-      name: "Hang Time — Float It Back",
-      set: "Use a 2:1 rhythm between the drive and recovery. Feel the boat glide, then gradually reduce the air time while preserving the same clean run and relaxed recovery.",
-      objective: "Teach paddlers to gain rate through efficient recovery rather than rushing the water phase.",
-      cues: ["Let it run", "Rate comes from the air", "Do not rush the catch"],
-    },
-    {
-      name: "Your Paddle Talks to You",
-      set: "Paddle at a controlled rate and listen for splash at entry and exit. Increase the rate in short steps, stopping whenever the sound becomes noisy. Reset and repeat cleanly.",
-      objective: "Use sound as immediate feedback for catch and exit quality as speed rises.",
-      cues: ["Quiet is clean", "Bury first", "Out at the hip"],
-    },
-    {
-      name: "Middle Acceleration",
-      set: "Take 4–15 fast, powerful strokes at one-half to three-quarter length. Adjust the number to the crew’s strength and timing. Recover fully and repeat only when the boat is settled.",
-      objective: "Develop fast acceleration without trading away blade load or crew synchronization.",
-      cues: ["Fast but powerful", "Full blade", "Move together"],
-    },
-  ],
-  Catch: [
-    {
-      name: "Catch and Pull",
-      set: "Set up at the front. Catch and count one out loud before sitting up and pulling. Perform stopped or very slowly, then remove the count while keeping the same sequence.",
-      objective: "Separate blade entry from pressure to correct splashing and early pulling.",
-      cues: ["Bury first", "Catch, then go", "Quiet entry"],
-    },
-    {
-      name: "Find Your Entry Point",
-      set: "Place the blade fully buried at the exit and move it through the water toward the catch. Mark the natural reach point on the gunnel. Use that point as the target during normal air recovery.",
-      objective: "Find an effective entry point without collapsing or overreaching.",
-      cues: ["Drop to full blade", "Find your point", "Length without collapse"],
-    },
-    {
-      name: "¼, ½, ¾, Whole Paddle",
-      set: "Paddle first with only the blade corner in the water, then one-half, three-quarters, and finally the whole blade. Hold each depth long enough to clearly feel the difference.",
-      objective: "Build awareness of blade depth and show why full burial is required for effective pressure.",
-      cues: ["Full blade equals full power", "Bury first", "Quiet entry"],
-    },
-    {
-      name: "Pause Strokes",
-      set: "Hold paddles just above the water. Take 1 stroke on command and reset. Build gradually to 10 continuous strokes, preserving the same set position and simultaneous catch.",
-      objective: "Develop front-end patience, preparation, and a synchronized entry.",
-      cues: ["Hold the front", "Reset together", "Catch together"],
-    },
-  ],
-  "Exit & Recovery": [
-    {
-      name: "Catch and Pull — Exit Correction",
-      set: "Paddle with a consistent downward press through the drive. At the exit, lift the chest as the blade presses down and out. Transfer the clean exit into 20 normal strokes.",
-      objective: "Correct shovelling and a negative blade angle at the exit.",
-      cues: ["Press down and out", "Chest up", "Out at the hip"],
-    },
-    {
-      name: "Hang Time — Float It Back",
-      set: "Use a 2:1 or 3:1 rhythm: normal water phase, then float the paddle to the front. Compare rushed recovery with deliberate glide and keep the cleaner boat run.",
-      objective: "Remove recovery rush and allow the boat to glide before the next catch.",
-      cues: ["Let it run", "Feel the glide", "Hands travel quietly"],
-    },
-    {
-      name: "Your Paddle Talks to You",
-      set: "Listen to the sound of each entry and exit. Paddle at a steady rate and reduce splash at both ends of the stroke before adding speed.",
-      objective: "Use sound to identify a clean exit and efficient blade path.",
-      cues: ["Quiet is clean", "Out at the hip", "Relax forward"],
-    },
-    {
-      name: "Do Not Spill the Champagne",
-      set: "Imagine holding a fine glass in the bottom hand. Move through the stroke while keeping the bottom hand and arm parallel to the water. Repeat in short controlled sets.",
-      objective: "Correct the bottom-arm path and maintain extension through exit and recovery.",
-      cues: ["Do not spill", "Bottom arm level", "Smooth path"],
-    },
-  ],
-  Starts: [
-    {
-      name: "Starts — First Strokes",
-      set: "Take 3–5 slow, fully buried strokes from a dead stop at one-half to three-quarter length. Lean forward and slightly outside; the first movement is down into the water.",
-      objective: "Move the boat cleanly from a dead stop before acceleration begins.",
-      cues: ["First motion down", "Full blade", "Load together"],
-    },
-    {
-      name: "Middle Acceleration",
-      set: "Take 4–15 fast, powerful strokes at one-half to three-quarter length. Choose the count based on crew strength and timing, then recover fully before repeating.",
-      objective: "Accelerate the hull after the first strokes without losing connection.",
-      cues: ["Fast but powerful", "Full blade", "Accelerate together"],
-    },
-    {
-      name: "Transition",
-      set: "Once top speed is reached, shift into the full race stroke over 3–5 strokes rather than changing in one stroke. Repeat the transition separately before joining the full sequence.",
-      objective: "Move smoothly from acceleration to race rhythm without disrupting timing.",
-      cues: ["Build into race stroke", "Change together", "Keep the load"],
-    },
-  ],
-};
-
-const DIAGNOSTICS: Diagnostic[] = [
-  { issue: "The boat feels unstable or paddlers are bracing", drill: drillPools.Stability[1], why: "Sectional work isolates where hull movement begins without asking the crew to add power." },
-  { issue: "The catch is splashy, shallow, or rushed", drill: drillPools.Catch[0], why: "Catch and Pull separates blade entry from pressure so the crew can feel a fully buried blade." },
-  { issue: "Paddlers are reaching with arms instead of rotating", drill: { name: "Rotation — Using the Body", set: "Model the setup without paddles. Hold the paddle at mid-shaft and rotate from the hips while keeping a long spine. Add a small hinge toward the water, then return to normal strokes.", objective: "Replace arm reach with controlled hip rotation and a stable body shape.", cues: ["Turn from the hips"] }, why: "The reduced movement gives paddlers a clear body-first sensation before the full stroke returns." },
-  { issue: "The blade enters at an angle or spears forward", drill: { name: "Angled Entry Correction", set: "Compare both hands at setup. Reach equally through top and bottom arms so the paddle enters nearly vertical, then take short controlled sets.", objective: "Correct negative entry angle and improve blade placement.", cues: ["Equal hands"] }, why: "Equal hand reach gives the paddle a cleaner, more vertical path into the water." },
-  { issue: "The crew is out of time", drill: drillPools.Endurance[1], why: "Part Paddling makes timing differences visible in small sections before rebuilding the whole boat." },
-  { issue: "Recovery is rushed and the boat will not glide", drill: drillPools["Exit & Recovery"][1], why: "Hang Time removes unnecessary recovery speed and lets paddlers feel when the hull runs freely." },
-  { issue: "The paddle swings away from the boat", drill: { name: "Paddle Path Correction", set: "Keep the top hand up and in front of the face. Keep the bottom-hand thumb close to the side of the boat through short controlled strokes.", objective: "Keep the paddle path compact and aligned with the hull.", cues: ["Top hand in front"] }, why: "A compact hand path reduces lateral movement and makes the recovery easier to time." },
-  { issue: "Power is coming mostly from the arms", drill: drillPools.Power[0], why: "The progressive body sequence lets paddlers compare arm effort with whole-body force transfer." },
-  { issue: "Exits are late or shovelling water", drill: drillPools["Exit & Recovery"][0], why: "The downward-and-outward exit removes the negative blade angle before it disrupts recovery timing." },
-  { issue: "Paddlers lunge and drop body weight toward the water", drill: { name: "Rotation — Lunging", set: "Watch for arm reach followed by the body falling toward the water without hip or waist rotation. Rebuild the reach from the hips with the outside arm parallel to the water and gunnel, using short controlled sets.", objective: "Replace a falling reach with controlled rotation and core support.", cues: ["Rotate, do not fall"] }, why: "Naming the fall separates real rotation from body weight dropping, so the paddler can feel the difference." },
-  { issue: "Paddlers over-rotate, with the top arm bent or behind the head", drill: { name: "Over Rotation", set: "Check core position and rotation at the hips. Keep the arms from following too far behind the body so the paddle does not hit the boat before entry. Take short sets at a controlled rate.", objective: "Find a controlled amount of rotation that still sets up a clean entry.", cues: ["Control rotation"] }, why: "Limiting rotation to what the hips can control keeps the entry clean and the top arm in front." },
-  { issue: "Paddlers cannot feel where their rotation should stop", drill: { name: "Hand on Your Back", set: "Even-numbered paddlers hold a hand behind the paddler ahead at the upright point. Paddlers take strokes without their back touching the hand behind them, then swap.", objective: "Give paddlers a physical marker for the end of rotation.", cues: ["Stop before you hit"] }, why: "Touch feedback shows over-rotation more clearly than verbal cues alone." },
-  { issue: "The top hand drifts away from the body", drill: { name: "Hand on Forehead", set: "The paddler puts the top hand on the forehead and keeps it there through the stroke. This exaggerates an over-bent top arm so the paddler feels what not to do, then returns to a normal grip.", objective: "Make a poor top-arm shape obvious so the paddler can correct it.", cues: ["Notice the bad shape"] }, why: "Exaggerating the fault briefly makes the correct top-arm position easier to find." },
-];
 
 function defaultInterval(focus: Focus, crew: Crew): IntervalPlan {
   const targetRate = focus === "Speed" ? 69 : focus === "Power" ? 66 : focus === "Endurance" ? 62 : 58;
@@ -721,7 +467,7 @@ export default function Home() {
   const mainMinutes = session.find((block) => block.id === "main")?.minutes ?? 0;
   const intervalMinutes = intervalTotalSeconds(intervalPlan) / 60;
   const selectedDiagnostic = DIAGNOSTICS.find((item) => item.issue === diagnosticKey) ?? null;
-  const selectedDiagnosticHistory = selectedDiagnostic ? reviews.filter((review) => review.drillUsed === selectedDiagnostic.drill.name && review.drillEffectiveness !== null) : [];
+  const selectedDiagnosticHistory = selectedDiagnostic ? reviews.filter((review) => sharedDrills.canonicalName(review.drillUsed) === selectedDiagnostic.drill.name && review.drillEffectiveness !== null) : [];
   const editingReview = reviews.find((review) => review.id === editingReviewId) ?? null;
   const nextPractice = useMemo(() => {
     if (!reviews.length) return `Begin with ${focus} and record the post-practice result.`;
@@ -1083,23 +829,27 @@ export default function Home() {
   return (
     <main className={`app-shell theme-${theme} training-display-${trainingDisplay}`}>
       <header className="topbar">
-        <button className="brand brand-button" onClick={() => setModule("training")} type="button" aria-label="Dragon Boat Training Builder home">
+        <button className="brand brand-button" onClick={() => setModule("training")} type="button" aria-label="Coach Tools home">
           <span className="brand-logo-frame">
             <img className="brand-logo" src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/kdbc-logo.jpeg`} alt="Kingston Dragon Boat Club" />
           </span>
+          <Icon name="home" />
           <span className="brand-title">Coach Tools</span>
         </button>
         <nav className="module-nav" aria-label="Coach tools">
           <button className={module === "training" ? "active" : ""} onClick={() => setModule("training")} type="button">Training Builder</button>
           <button className={module === "boats" ? "active" : ""} onClick={() => setModule("boats")} type="button">Boat Planner</button>
         </nav>
-        {module === "training" ? <button className="saved-button" onClick={openLibrary} type="button" aria-label="Open saved practices"><span aria-hidden="true">▱</span> Saved practices</button> : <span className="device-badge">⌂ Device-only data</span>}
-        <div className="data-actions" aria-label="Device data controls">
+        {module === "training" ? <button className="saved-button" onClick={openLibrary} type="button" aria-label="Open saved practices"><Icon name="saved" /><span>Saved practices</span></button> : <span className="device-badge">Device-only data</span>}
+        <details className="data-menu">
+          <summary><Icon name="backup" /><span>Backup</span></summary>
+          <div className="data-actions" aria-label="Device data controls" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
           <button onClick={exportWorkspaceData} type="button">Export data</button>
           <button onClick={exportEncryptedWorkspaceData} type="button">Encrypted backup</button>
           <label>Restore<input accept="application/json,.json" onChange={importWorkspaceData} type="file" /></label>
-          <button onClick={clearPrivateData} type="button">Clear</button>
-        </div>
+          <button className="data-clear" onClick={clearPrivateData} type="button">Clear saved data</button>
+          </div>
+        </details>
         <div className="coach-avatar" title="Coach Nico" aria-label="Coach Nico">NS</div>
       </header>
 
@@ -1318,7 +1068,7 @@ export default function Home() {
         <div className="drawer-backdrop" onMouseDown={() => setLibraryOpen(false)}>
           <aside aria-modal="true" className="library-drawer" aria-label="Saved practices" onMouseDown={(event) => event.stopPropagation()} role="dialog">
             <div className="drawer-heading"><div><p className="eyebrow">This device</p><h2>Saved practices</h2></div><button aria-label="Close saved practices" autoFocus onClick={() => setLibraryOpen(false)} type="button">×</button></div>
-            {savedPlans.length === 0 ? <div className="empty-state"><span>▱</span><h3>No saved practices yet</h3><p>Save a session and it will appear here for quick reuse.</p></div> : (
+            {savedPlans.length === 0 ? <div className="empty-state"><span><Icon name="saved" /></span><h3>No saved practices yet</h3><p>Save a session and it will appear here for quick reuse.</p></div> : (
               <div className="saved-list saved-list-manage">{savedPlans.map((plan) => <article key={plan.id}><button onClick={() => loadPlan(plan)} type="button"><span><strong>{plan.title || `${normalizeFocus(plan.focus)} · ${plan.duration} min`}</strong><small>{plan.crew} crew · {plan.duration} min · {plan.savedAt}</small></span><b>Load →</b></button><div><button onClick={() => renamePlan(plan)} type="button">Rename</button><button onClick={() => duplicatePlan(plan)} type="button">Duplicate</button><button onClick={() => deletePlan(plan.id)} type="button">Delete</button></div></article>)}</div>
             )}
           </aside>

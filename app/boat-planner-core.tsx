@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from "./icons";
 import { ChangeEvent, DragEvent, PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { ConsoleTheme } from "./page";
 import { allocateBoatUnits, calculateTrim, evaluateEventEligibility, evidenceConfidence, validateSeatAssignments } from "./boat-intelligence-core";
@@ -1668,7 +1669,7 @@ export default function BoatPlanner({ theme, onThemeChange, sessionTitle, sessio
                   <div><button onClick={() => renameLineup(saved)} type="button">Rename</button><button onClick={() => duplicateLineup(saved)} type="button">Duplicate</button><button onClick={() => deleteLineup(saved.id)} type="button">Delete</button></div>
                 </article>
               ))}</div>
-            ) : <div className="empty-state"><span>▱</span><h3>No saved lineups yet</h3><p>Save a generated lineup and it will appear here.</p></div>}
+            ) : <div className="empty-state"><span><Icon name="saved" /></span><h3>No saved lineups yet</h3><p>Save a generated lineup and it will appear here.</p></div>}
           </aside>
         </div>
       )}

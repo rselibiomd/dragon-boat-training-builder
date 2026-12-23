@@ -17,8 +17,6 @@
   color: var(--native-muted);
   font-size: .7rem;
   font-weight: 800;
-  letter-spacing: .07em;
-  text-transform: uppercase;
 }
 
 .native-roster-search input {
@@ -66,7 +64,7 @@
   align-self: center;
   color: var(--native-muted);
   white-space: nowrap;
-  font-size: .76rem;
+  font-size: .8rem;
 }
 
 .native-squad-role-control {
@@ -100,7 +98,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: .78rem;
+  font-size: .82rem;
   font-weight: 760;
 }
 
@@ -113,7 +111,7 @@
   border-radius: 5px;
   background: var(--native-surface);
   color: transparent;
-  font-size: .74rem;
+  font-size: .8rem;
 }
 
 .native-core-check.is-active {
@@ -150,7 +148,7 @@
   color: var(--native-muted);
   padding: 5px 8px;
   font: inherit;
-  font-size: .74rem;
+  font-size: .8rem;
   font-weight: 720;
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;

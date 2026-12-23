@@ -1,0 +1,289 @@
+/* The look shared by Training Builder, Boat Planner, Stroke Review and Winter Perg:
+   Archivo, lake navy, one red, and white for whatever is selected. Screen only. */
+@media screen {
+  .icon {
+    display: block;
+    flex: none;
+    height: 22px;
+    width: 22px;
+  }
+
+  :where(.app-shell, .coach-tools-home) :where(h1, h2, h3) {
+    font-stretch: 112%;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
+
+  .app-shell :is(.intro h1, .boat-hero h1, .plan-heading h2) {
+    font-size: clamp(32px, 4vw, 46px);
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+  }
+
+  .app-shell .boat-hero h1 + p {
+    margin-top: 12px;
+  }
+
+  .app-shell .summary-header h2 {
+    font-size: 24px;
+    letter-spacing: -0.015em;
+  }
+
+  .app-shell :is(input, select, textarea) {
+    font-size: max(16px, 1em);
+  }
+
+  .app-shell .seat-cell select {
+    font-size: 14px;
+  }
+
+  /* Header: one row on every screen, and it stays in reach. */
+  .topbar {
+    gap: 6px;
+    grid-template-columns: 1fr auto auto auto;
+    min-height: 66px;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+  }
+
+  html {
+    scroll-padding-top: 82px;
+  }
+
+  .topbar .coach-avatar,
+  .topbar::after {
+    display: none;
+  }
+
+  .brand {
+    font-stretch: 112%;
+    font-weight: 750;
+    gap: 9px;
+    justify-self: start;
+    letter-spacing: -0.015em;
+    min-height: 44px;
+  }
+
+  .brand-title {
+    font-size: 19px;
+  }
+
+  .module-nav {
+    border: 0;
+    border-radius: 12px;
+    margin-right: 10px;
+  }
+
+  .module-nav button {
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 620;
+    min-height: 38px;
+  }
+
+  .saved-button {
+    align-items: center;
+    display: flex;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .saved-button span {
+    font-size: inherit;
+    margin: 0;
+  }
+
+  /* Labels read as words, not as tracked capitals. */
+  .app-shell .eyebrow {
+    font-size: 14px !important;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* One primary button style. */
+  .build-button {
+    background: var(--coral);
+    border-radius: 12px;
+    box-shadow: none;
+    font-size: 18px;
+    font-weight: 650;
+    height: 56px;
+  }
+
+  .build-button:hover {
+    background: var(--coral-dark);
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* White on red needs the deeper red in the dark theme too. */
+  .app-shell.theme-dark :is(.build-button, .step-number, .setup-heading > div > span, .roster-tools button, .substitution-actions button, .interactive-bow) {
+    background-color: #d51f2c;
+    color: #fff;
+  }
+
+  .app-shell.theme-dark .block-icon {
+    background: #16364e;
+  }
+
+  .app-shell.theme-dark .drawer-heading button {
+    background: #16364e;
+  }
+
+  .app-shell.theme-dark :is(.planner-truth strong, .trim-analysis strong, .seat-reason summary, .row-number span, .display-switcher button small) {
+    color: #dcecf6;
+  }
+
+  .app-shell :is(.control-card, .festival-card, .goal-card, .festival-note, .setup-card, .detail-card, .spares-card) {
+    border-radius: 16px;
+    box-shadow: none;
+  }
+
+  .app-shell .summary-card {
+    border-radius: 18px;
+    box-shadow: 0 12px 34px rgba(9, 33, 53, 0.08);
+  }
+
+  .app-shell .privacy-card {
+    background: var(--blue-soft);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    color: var(--ink);
+  }
+
+  .app-shell .privacy-card > span {
+    display: none;
+  }
+
+  .app-shell .privacy-card p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .app-shell .privacy-card strong {
+    font-size: 15px;
+  }
+
+  .app-shell .native-mode-bar {
+    border: 0;
+    background: var(--blue-soft);
+    border-radius: 16px;
+    margin: 20px auto 0;
+    max-width: 1480px;
+    padding: 14px 18px;
+    width: calc(100% - 2 * clamp(24px, 4vw, 72px));
+  }
+
+  .app-shell .native-mode-bar span {
+    display: none;
+  }
+
+  .app-shell .native-mode-bar button {
+    min-height: 44px;
+  }
+
+  .app-shell .active-session-chip {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  .app-shell .active-session-chip :is(span, small, strong) {
+    font-size: 15px;
+  }
+
+  /* Red text on the navy notes card needs the paler red. */
+  .app-shell .notes-card .eyebrow {
+    color: #ff9ba1 !important;
+  }
+
+  .app-shell .interval-builder .section-heading > span {
+    flex: none;
+    font-size: 14px;
+  }
+
+  .app-shell .quality-badge {
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  .app-shell .chip-row button {
+    min-height: 40px;
+  }
+}
+
+@media screen and (max-width: 1000px) {
+  .display-switcher-copy {
+    display: none;
+  }
+
+  .display-switcher {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 780px) {
+  .topbar {
+    gap: 2px;
+    grid-template-columns: 1fr auto auto auto;
+    min-height: 60px;
+    padding: 0 10px 0 14px;
+  }
+
+  .topbar .brand-title,
+  .topbar :is(.saved-button, .data-menu summary) span {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  .topbar :is(.brand, .saved-button, .data-menu summary) {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .module-nav {
+    background: rgba(255, 255, 255, 0.1);
+    gap: 2px;
+    justify-self: center;
+    margin: 0 auto;
+    padding: 3px;
+  }
+
+  .module-nav button {
+    background: transparent;
+    font-size: 0;
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  .app-shell .native-mode-bar {
+    width: calc(100% - 34px);
+  }
+
+  .module-nav button::after {
+    font-size: 15px !important;
+  }
+
+  /* The seat map keeps names first; the two actions sit under each other. */
+  .seat-cell .seat-card-actions {
+    align-items: flex-start;
+    display: grid;
+    gap: 4px;
+  }
+}
+
+@media screen {
+  .empty-state .icon {
+    height: 32px;
+    margin: 0 auto;
+    width: 32px;
+  }
+}
