@@ -4,6 +4,8 @@ import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import BoatPlanner from "./boat-planner";
 import type { PrintExportFormat } from "./print-export";
 import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, plannedRateCap, seasonContext, snapFestivalWeeks } from "./season-calendar";
+import TimeTrialsPanel from "./time-trials-panel";
+import { STROKE_REVIEWS_KEY, TIME_TRIALS_KEY } from "./time-trials";
 import { attachReview, DATA_SCHEMA_VERSION, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
 
 type Focus = "Stability" | "Technique" | "Endurance" | "Power" | "Speed";
@@ -68,6 +70,8 @@ type PracticeReview = {
   focus: Focus;
   status: ReviewStatus;
   actualRpe: number;
+  actualRate?: number | null;
+  targetRate?: number | null;
   conditions: string;
   revisit: string;
   drillUsed: string;
@@ -627,6 +631,7 @@ export default function Home() {
   const [reviews, setReviews] = useState<PracticeReview[]>([]);
   const [reviewStatus, setReviewStatus] = useState<ReviewStatus>("completed");
   const [actualRpe, setActualRpe] = useState(6);
+  const [actualRate, setActualRate] = useState("");
   const [reviewConditions, setReviewConditions] = useState("");
   const [revisit, setRevisit] = useState("");
   const [drillUsed, setDrillUsed] = useState("");
@@ -899,6 +904,7 @@ export default function Home() {
     setEditingReviewId("");
     setReviewStatus("completed");
     setActualRpe(6);
+    setActualRate("");
     setReviewConditions("");
     setRevisit("");
     setDrillUsed("");
@@ -916,6 +922,8 @@ export default function Home() {
       focus: original?.focus ?? focus,
       status: reviewStatus,
       actualRpe,
+      actualRate: Number(actualRate) > 0 ? Number(actualRate) : null,
+      targetRate: original ? original.targetRate ?? null : intervalPlan.targetRate,
       conditions: reviewConditions.trim(),
       revisit: revisit.trim(),
       drillUsed,
@@ -934,6 +942,7 @@ export default function Home() {
     setEditingReviewId(review.id);
     setReviewStatus(review.status);
     setActualRpe(review.actualRpe);
+    setActualRate(review.actualRate ? String(review.actualRate) : "");
     setReviewConditions(review.conditions);
     setRevisit(review.revisit);
     setDrillUsed(review.drillUsed);
@@ -1052,7 +1061,9 @@ export default function Home() {
       const parsed = JSON.parse(await file.text()) as BackupEnvelope;
       const data = await readBackupEnvelope(parsed);
       if (!window.confirm("Replace the current device workspace with this validated backup?")) return;
-      Object.keys(window.localStorage).filter(allowedBackupKey).forEach((key) => window.localStorage.removeItem(key));
+      // An older backup has no time trials or stroke reviews. Keep the ones on this device instead of erasing them.
+      const kept = [TIME_TRIALS_KEY, STROKE_REVIEWS_KEY].filter((key) => !(key in data));
+      Object.keys(window.localStorage).filter((key) => allowedBackupKey(key) && !kept.includes(key)).forEach((key) => window.localStorage.removeItem(key));
       Object.entries(data).forEach(([key, value]) => window.localStorage.setItem(key, value));
       showNotice("Backup restored. Reloading…");
       window.setTimeout(() => window.location.reload(), 450);
@@ -1062,7 +1073,7 @@ export default function Home() {
   }
 
   function clearPrivateData() {
-    if (!window.confirm("Clear roster, saved practices, saved lineups, drafts, and display preferences from this device?")) return;
+    if (!window.confirm("Clear roster, saved practices, practice reviews, time trials, saved lineups, Stroke Review history, drafts, and display preferences from this device?")) return;
     Object.keys(window.localStorage).filter((key) => key.startsWith("kdbc-") || key.startsWith("dragonboat-")).forEach((key) => window.localStorage.removeItem(key));
     window.location.reload();
   }
@@ -1290,6 +1301,7 @@ export default function Home() {
         <div className="review-grid">
           <label><span>Outcome</span><select onChange={(event) => setReviewStatus(event.target.value as ReviewStatus)} value={reviewStatus}><option value="completed">Completed as planned</option><option value="modified">Modified</option><option value="skipped">Skipped</option></select></label>
           <label><span>Actual RPE</span><input min="1" max="10" onChange={(event) => setActualRpe(Number(event.target.value))} type="number" value={actualRpe} /></label>
+          <label><span>Actual rate (spm)</span><input inputMode="decimal" max="150" min="20" onChange={(event) => setActualRate(event.target.value)} placeholder="If measured" type="number" value={actualRate} /></label>
           <label><span>Conditions / changes</span><input onChange={(event) => setReviewConditions(event.target.value)} placeholder="Wind, attendance, shortened set…" value={reviewConditions} /></label>
           <label><span>Issue to revisit</span><input onChange={(event) => setRevisit(event.target.value)} placeholder="Leave blank if the quality held" value={revisit} /></label>
           <label><span>Drill reviewed</span><select onChange={(event) => setDrillUsed(event.target.value)} value={drillUsed}><option value="">None selected</option>{drillUsed && !session.some((block) => block.id.startsWith("drill-") && block.detail === drillUsed) && <option value={drillUsed}>{drillUsed}</option>}{session.filter((block) => block.id.startsWith("drill-")).map((block) => <option key={block.id} value={block.detail}>{block.detail}</option>)}</select></label>
@@ -1297,8 +1309,10 @@ export default function Home() {
         </div>
         <button className="review-save" onClick={saveReview} type="button">{editingReviewId ? "Update practice review" : "Save practice review"}</button>
         {editingReviewId && <button className="review-cancel" onClick={resetReviewForm} type="button">Cancel editing</button>}
-        {reviews.length > 0 && <div className="review-history"><h3>Recent reviews</h3>{[...reviews].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 6).map((review) => <article key={review.id}><div><strong>{review.sessionTitle}</strong><span>{review.sessionDate} · {review.focus} · {review.status} · RPE {review.actualRpe}</span>{review.revisit && <small>Revisit: {review.revisit}</small>}</div><div><button onClick={() => editReview(review)} type="button">Edit</button><button onClick={() => deleteReview(review.id)} type="button">Delete</button></div></article>)}</div>}
+        {reviews.length > 0 && <div className="review-history"><h3>Recent reviews</h3>{[...reviews].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 6).map((review) => <article key={review.id}><div><strong>{review.sessionTitle}</strong><span>{review.sessionDate} · {review.focus} · {review.status} · RPE {review.actualRpe}{review.actualRate ? ` · ${review.actualRate} spm${review.targetRate ? ` (planned ${review.targetRate})` : ""}` : ""}</span>{review.revisit && <small>Revisit: {review.revisit}</small>}</div><div><button onClick={() => editReview(review)} type="button">Edit</button><button onClick={() => deleteReview(review.id)} type="button">Delete</button></div></article>)}</div>}
       </section>
+
+      <TimeTrialsPanel showNotice={showNotice} />
 
       {libraryOpen && (
         <div className="drawer-backdrop" onMouseDown={() => setLibraryOpen(false)}>
