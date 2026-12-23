@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { ConsoleTheme } from "./page";
 import BoatPlannerCore from "./boat-planner-core";
+import { baseRoleFor, mergeSquadDraft, mergeSquadRoster } from "./squad-roster";
 import "./boat-planner-native.css";
 import "./boat-planner-quick-roster.css";
 import "./boat-planner-mode.css";
@@ -112,14 +113,6 @@ function writeStorage(key: string, value: unknown) {
   window.localStorage.setItem(key, JSON.stringify(value));
 }
 
-function baseRoleFor(paddler: StoredPaddler) {
-  const eligible = Array.isArray(paddler.eligibleRoles) ? paddler.eligibleRoles : [];
-  if (eligible.includes("Paddler")) return "Paddler";
-  if (eligible.includes("Steer")) return "Steer";
-  if (eligible.includes("Drummer")) return "Drummer";
-  return "Paddler";
-}
-
 function repairBaseRoster(records: StoredPaddler[]) {
   return records.map((paddler) => paddler.sessionRole === "Unavailable"
     ? { ...paddler, sessionRole: baseRoleFor(paddler) }
@@ -147,10 +140,14 @@ function restoreRosterBackup() {
     clearSquadModeStorage();
     return null;
   }
+  // Keep profile edits and new paddlers from Squad Mode, but return attendance
+  // and session roles to their pre-Squad values.
+  const baseRoster = Array.isArray(backup.roster) ? backup.roster : [];
+  const roster = mergeSquadRoster(baseRoster, readStorage<unknown>(ROSTER_KEY, []));
   const repaired: SquadPlannerBackup = {
     ...backup,
-    roster: repairBaseRoster(backup.roster),
-    draft: repairBaseDraft(backup.draft),
+    roster,
+    draft: repairBaseDraft(mergeSquadDraft(backup.draft, baseRoster, roster)),
   };
   writeStorage(ROSTER_KEY, repaired.roster);
   if (repaired.draft) writeStorage(DRAFT_KEY, repaired.draft);
