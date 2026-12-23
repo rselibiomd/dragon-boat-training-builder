@@ -116,6 +116,14 @@ export function seasonContext(date: string): SeasonContext {
   return { stage: "water", week, plan: WATER_WEEKS[week - 1], nextFestival: upcoming };
 }
 
+// Highest rate planned for normal work in a week. "58 to 64; race rhythm at 69" gives 64, because 69 is only for race pieces.
+export function plannedRateCap(rate: string) {
+  const range = /(\d+) to (\d+)/.exec(rate);
+  if (range) return Number(range[2]);
+  const single = /\d+/.exec(rate);
+  return single ? Number(single[0]) : null;
+}
+
 // Snap real weeks-to-festival onto the Festival proximity slider steps.
 export function snapFestivalWeeks(weeksAway: number, steps: number[]) {
   const sorted = [...steps].sort((a, b) => b - a);

@@ -4998,3 +4998,63 @@ input[type="range"] {
     position: static;
   }
 }
+
+.review-editing {
+  background: #fff6e0;
+  border-left: 3px solid #b7791f;
+  border-radius: 6px;
+  color: #4a3410;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+}
+
+/* Phone header: every data control keeps a visible label and a usable tap size. */
+@media (max-width: 780px) {
+  .data-actions button:nth-child(2)::after {
+    content: "Encrypted";
+    font-size: 11px;
+  }
+
+  .data-actions button:first-child::after,
+  .data-actions label::after,
+  .data-actions button:last-child::after {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 780px) {
+  .emphasis-panel > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .emphasis-panel > div:first-child :where(strong, span) {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 780px) {
+  .topbar {
+    gap: 8px 10px;
+    grid-template-columns: 1fr auto auto;
+    padding: 10px 18px;
+  }
+
+  .topbar .coach-avatar {
+    display: none;
+  }
+
+  .data-actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+
+  .data-actions button,
+  .data-actions label {
+    align-items: center;
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 40px;
+  }
+}

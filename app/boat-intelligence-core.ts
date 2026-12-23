@@ -136,17 +136,21 @@ export function calculateTrim(seats: CoreSeat[], paddlers: CorePaddler[]) {
   ])).filter((item): item is { paddler: CorePaddler; side: "L" | "R"; row: number } => Boolean(item?.paddler));
   const known = entries.filter((item) => item.paddler.weightKg !== null);
   const coverage = entries.length ? Math.round((known.length / entries.length) * 100) : 0;
-  const sideWeight = (side: "L" | "R") => known.filter((item) => item.side === side).reduce((sum, item) => sum + Number(item.paddler.weightKg), 0);
-  const halfWeight = (bow: boolean) => known.filter((item) => bow ? item.row <= 5 : item.row > 5).reduce((sum, item) => sum + Number(item.paddler.weightKg), 0);
-  const total = known.reduce((sum, item) => sum + Number(item.paddler.weightKg), 0);
+  // A paddler with no recorded weight counts as the average of the known weights in this boat, never as 0 kg.
+  const averageWeight = known.length ? known.reduce((sum, item) => sum + Number(item.paddler.weightKg), 0) / known.length : 0;
+  const weightOf = (item: (typeof entries)[number]) => item.paddler.weightKg ?? averageWeight;
+  const sideWeight = (side: "L" | "R") => entries.filter((item) => item.side === side).reduce((sum, item) => sum + weightOf(item), 0);
+  const halfWeight = (bow: boolean) => entries.filter((item) => bow ? item.row <= 5 : item.row > 5).reduce((sum, item) => sum + weightOf(item), 0);
+  const total = entries.reduce((sum, item) => sum + weightOf(item), 0);
   return {
     coverage,
     reliable: coverage >= 70,
+    missingWeights: entries.length - known.length,
     left: sideWeight("L"),
     right: sideWeight("R"),
     bow: halfWeight(true),
     stern: halfWeight(false),
-    centreRow: total ? known.reduce((sum, item) => sum + Number(item.paddler.weightKg) * item.row, 0) / total : null,
+    centreRow: total ? entries.reduce((sum, item) => sum + weightOf(item) * item.row, 0) / total : null,
   };
 }
 
