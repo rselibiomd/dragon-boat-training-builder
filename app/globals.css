@@ -5058,3 +5058,23 @@ input[type="range"] {
     min-height: 40px;
   }
 }
+
+.time-trials .review-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+}
+
+.time-trial-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.time-trial-error {
+  color: #b42318;
+  font-weight: 700;
+  margin: 12px 0 0;
+}
+
+.app-shell.theme-dark .time-trial-error {
+  color: #ffb4ab;
+}

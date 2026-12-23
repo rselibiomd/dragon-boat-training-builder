@@ -20,6 +20,8 @@ Timing is coached in every phase. It is a technical standard, not a separate sea
 - Time-, stroke-, and distance-based intervals include target rate, RPE, recovery, and a technical stop condition.
 - The diagnostic selector connects a boat-wide issue to one drill and one cue.
 - Post-practice reviews record completion, actual RPE, conditions, the issue to revisit, the drill used, and its effectiveness.
+- Practice reviews can record the measured stroke rate beside the planned rate.
+- Time trials record distance, time, rate and conditions, and compare each result with the last one for the same crew, boat and distance. "Copy for club records sheet" matches the Time trials tab of KDBC 2027 Club Records.
 - Progression guidance requires two consecutive clean sessions and accounts for excessive RPE or unresolved issues.
 
 ### Drill governance
