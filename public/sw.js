@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kdbc-coach-tools-v14-season-calendar-hub';
+const CACHE_NAME = 'kdbc-coach-tools-v15-season-calendar';
 const APP_ROOT = '/dragon-boat-training-builder/';
 const CORE = [
   APP_ROOT,
@@ -44,7 +44,6 @@ self.addEventListener('fetch', event => {
     url.pathname.endsWith('/app-icon.svg') ||
     url.pathname.endsWith('/favicon.svg') ||
     url.pathname.startsWith(`${APP_ROOT}icons/`) ||
-    url.pathname.endsWith('/roster-persistence-guard.js') ||
     url.pathname.includes('/_next/static/css/') ||
     url.pathname.includes('/_next/static/chunks/');
 
