@@ -1550,10 +1550,10 @@ export default function BoatPlanner({ theme, onThemeChange, sessionTitle, sessio
                     <div><span>Back</span><strong>{formatProfile(profile.back)}</strong><small>Stability · timing · consistency</small></div>
                   </div>
                   <div className={`trim-analysis ${trim.reliable ? "trim-reliable" : "trim-uncertain"}`}>
-                    <div><span>Weight coverage</span><strong>{trim.coverage}%</strong><small>{trim.reliable ? "Trim estimate available" : "At least 70% needed"}</small></div>
+                    <div><span>Weight coverage</span><strong>{trim.coverage}%</strong><small>{trim.reliable ? (trim.missingWeights ? `${trim.missingWeights} missing, counted as the boat average` : "Trim estimate available") : "At least 70% needed"}</small></div>
                     <div><span>Left ↔ right</span><strong>{trim.reliable ? `${Math.abs(trim.left - trim.right).toFixed(1)} kg` : "Uncertain"}</strong><small>{trim.reliable ? (trim.left > trim.right ? "Left heavier" : trim.right > trim.left ? "Right heavier" : "Even") : "Collect more weights"}</small></div>
                     <div><span>Bow ↔ stern</span><strong>{trim.reliable ? `${Math.abs(trim.bow - trim.stern).toFixed(1)} kg` : "Uncertain"}</strong><small>{trim.reliable ? (trim.bow > trim.stern ? "Bow heavier" : trim.stern > trim.bow ? "Stern heavier" : "Even") : "No false precision"}</small></div>
-                    <div><span>Centre row</span><strong>{trim.reliable && trim.centreRow ? trim.centreRow.toFixed(1) : "—"}</strong><small>{trim.reliable ? "Known-weight estimate" : "Not calculated"}</small></div>
+                    <div><span>Centre row</span><strong>{trim.reliable && trim.centreRow ? trim.centreRow.toFixed(1) : "—"}</strong><small>{trim.reliable ? (trim.missingWeights ? "Uses the boat average for missing weights" : "Known-weight estimate") : "Not calculated"}</small></div>
                   </div>
                   <div className="interactive-boat-shell">
                     <div className="interactive-bow" aria-hidden="true"><span /><b>Bow</b></div>

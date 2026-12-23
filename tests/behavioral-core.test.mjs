@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { allocateBoatUnits, calculateTrim, evaluateEventEligibility, evidenceConfidence, replaceOneSeat, validateSeatAssignments } from "../app/boat-intelligence-core.ts";
-import { DATA_SCHEMA_VERSION, mergeSession, migrateLegacySession, parseSessionStore, validateBackupData } from "../app/session-store.ts";
+import { ACTIVE_SESSION_ID_KEY, attachReview, DATA_SCHEMA_VERSION, mergeSession, migrateLegacySession, parseSessionStore, readSessions, updateSession, validateBackupData } from "../app/session-store.ts";
 
 const paddler = (id, patch = {}) => ({
   id,
@@ -156,4 +156,27 @@ test("one-to-four boat assignment sets remain duplicate-free", () => {
     }
     assert.deepEqual(validateSeatAssignments(allSeats, allPaddlers), []);
   }
+});
+
+test("a missing weight counts as the boat average, not as 0 kg", () => {
+  const seats = [
+    { row: 1, active: true, leftId: "a", rightId: "b" },
+    { row: 6, active: true, leftId: "c", rightId: "d" },
+  ];
+  const trim = calculateTrim(seats, [paddler("a"), paddler("b"), paddler("c"), paddler("d", { weightKg: null })]);
+  assert.equal(trim.left, 150);
+  assert.equal(trim.right, 150);
+  assert.equal(trim.bow, trim.stern);
+  assert.equal(trim.missingWeights, 1);
+});
+
+test("editing an old review leaves the active session and the old plan alone", () => {
+  const storage = new MemoryStorage();
+  updateSession(storage, "old", { title: "Old", date: "2027-05-01", training: { duration: 60 }, coachNotes: "old notes" });
+  updateSession(storage, "current", { title: "Current", date: "2027-05-08", training: { duration: 120 }, coachNotes: "new notes" });
+  assert.equal(attachReview(storage, "old", { actualRpe: 7 }, "Windy"), true);
+  assert.equal(storage.getItem(ACTIVE_SESSION_ID_KEY), "current");
+  const old = readSessions(storage).find((session) => session.id === "old");
+  assert.deepEqual([old.training.duration, old.coachNotes, old.review.actualRpe, old.conditions], [60, "old notes", 7, "Windy"]);
+  assert.equal(attachReview(storage, "missing", {}, ""), false);
 });

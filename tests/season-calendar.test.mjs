@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { FESTIVALS, RACE_PACE_SPM, WATER_WEEKS, WINTER_PROGRAM, formatFestivalDates, nextFestival, seasonContext, snapFestivalWeeks } from "../app/season-calendar.ts";
+import { FESTIVALS, RACE_PACE_SPM, WATER_WEEKS, WINTER_PROGRAM, formatFestivalDates, nextFestival, plannedRateCap, seasonContext, snapFestivalWeeks } from "../app/season-calendar.ts";
 
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 const WEEKS = [12, 8, 6, 4, 3, 2, 1, 0];
@@ -74,4 +74,16 @@ test("Training Builder shows the season card and only applies it on explicit act
 test("festival dates read day first", () => {
   assert.equal(formatFestivalDates(FESTIVALS[0]), "18 to 20 Jun");
   assert.equal(formatFestivalDates(FESTIVALS[2]), "14 Aug");
+});
+
+test("each water week gives a rate the plan allows", () => {
+  const caps = WATER_WEEKS.map((week) => plannedRateCap(week.rate));
+  assert.deepEqual(caps, [58, 60, 62, 62, 64, 69, 69, 69, 62, 64, 69, 69, 62, 64, 69, 69, 60, 64, 69, 69]);
+  assert.match(page, /Math\.min\(defaultRate, rateCap\)/);
+});
+
+test("a Coach Tools update only clears its own offline copies", async () => {
+  const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(worker, /key\.startsWith\('kdbc-coach-tools-'\) && key !== CACHE_NAME/);
+  assert.match(worker, /const CACHE_NAME = 'kdbc-coach-tools-/);
 });

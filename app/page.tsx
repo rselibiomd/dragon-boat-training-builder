@@ -3,8 +3,8 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import BoatPlanner from "./boat-planner";
 import type { PrintExportFormat } from "./print-export";
-import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, seasonContext, snapFestivalWeeks } from "./season-calendar";
-import { DATA_SCHEMA_VERSION, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
+import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, plannedRateCap, seasonContext, snapFestivalWeeks } from "./season-calendar";
+import { attachReview, DATA_SCHEMA_VERSION, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
 
 type Focus = "Stability" | "Technique" | "Endurance" | "Power" | "Speed";
 type LegacyFocus = "Connection" | "Timing";
@@ -717,6 +717,7 @@ export default function Home() {
   const intervalMinutes = intervalTotalSeconds(intervalPlan) / 60;
   const selectedDiagnostic = DIAGNOSTICS.find((item) => item.issue === diagnosticKey) ?? null;
   const selectedDiagnosticHistory = selectedDiagnostic ? reviews.filter((review) => review.drillUsed === selectedDiagnostic.drill.name && review.drillEffectiveness !== null) : [];
+  const editingReview = reviews.find((review) => review.id === editingReviewId) ?? null;
   const nextPractice = useMemo(() => {
     if (!reviews.length) return `Begin with ${focus} and record the post-practice result.`;
     const ordered = [...reviews].sort((a, b) => b.savedAt.localeCompare(a.savedAt));
@@ -788,8 +789,12 @@ export default function Home() {
     if (season.stage !== "water") return;
     clearLoadedPractice();
     if (season.plan.focus !== focus) updateFocus(season.plan.focus);
+    const rateCap = plannedRateCap(season.plan.rate);
+    const defaultRate = defaultInterval(season.plan.focus, crew).targetRate;
+    const targetRate = rateCap === null ? defaultRate : Math.min(defaultRate, rateCap);
+    setIntervalPlan((current) => ({ ...current, targetRate }));
     if (season.nextFestival) setFestivalWeeks(snapFestivalWeeks(season.nextFestival.weeksAway, WEEKS));
-    showNotice(`Set to water week ${season.week}: ${season.plan.focus}`);
+    showNotice(`Set to water week ${season.week}: ${season.plan.focus} at ${targetRate} spm`);
   }
 
   function updateEmphasis(next: Emphasis) {
@@ -890,39 +895,43 @@ export default function Home() {
     showNotice(`${selectedDiagnostic.drill.name} added to this practice`);
   }
 
+  function resetReviewForm() {
+    setEditingReviewId("");
+    setReviewStatus("completed");
+    setActualRpe(6);
+    setReviewConditions("");
+    setRevisit("");
+    setDrillUsed("");
+    setDrillEffectiveness(null);
+  }
+
   function saveReview() {
+    // An edited review keeps its own session, date and focus. The practice being planned is left alone.
+    const original = reviews.find((item) => item.id === editingReviewId);
     const review: PracticeReview = {
-      id: editingReviewId || timestampId(),
-      sessionId,
-      sessionTitle,
-      sessionDate,
-      focus,
+      id: original?.id ?? timestampId(),
+      sessionId: original?.sessionId ?? sessionId,
+      sessionTitle: original?.sessionTitle ?? sessionTitle,
+      sessionDate: original?.sessionDate ?? sessionDate,
+      focus: original?.focus ?? focus,
       status: reviewStatus,
       actualRpe,
       conditions: reviewConditions.trim(),
       revisit: revisit.trim(),
       drillUsed,
       drillEffectiveness,
-      savedAt: new Date().toISOString(),
+      savedAt: original?.savedAt ?? new Date().toISOString(),
     };
-    const next = editingReviewId ? reviews.map((item) => item.id === editingReviewId ? review : item) : [review, ...reviews].slice(0, 50);
+    const next = original ? reviews.map((item) => item.id === original.id ? review : item) : [review, ...reviews].slice(0, 50);
     setReviews(next);
     window.localStorage.setItem("kdbc-practice-reviews-v1", JSON.stringify(next));
-    if (sessionId) updateSession(window.localStorage, sessionId, { review, conditions: review.conditions });
-    setEditingReviewId("");
-    setReviewConditions("");
-    setRevisit("");
-    setDrillUsed("");
-    setDrillEffectiveness(null);
-    showNotice(editingReviewId ? "Practice review updated" : "Post-practice review saved");
+    if (review.sessionId) attachReview(window.localStorage, review.sessionId, review, review.conditions);
+    resetReviewForm();
+    showNotice(original ? "Practice review updated" : "Post-practice review saved");
   }
 
   function editReview(review: PracticeReview) {
     setEditingReviewId(review.id);
-    setSessionId(review.sessionId || sessionId);
-    setSessionTitle(review.sessionTitle);
-    setSessionDate(review.sessionDate);
-    setFocus(review.focus);
     setReviewStatus(review.status);
     setActualRpe(review.actualRpe);
     setReviewConditions(review.conditions);
@@ -937,7 +946,7 @@ export default function Home() {
     const next = reviews.filter((review) => review.id !== id);
     setReviews(next);
     window.localStorage.setItem("kdbc-practice-reviews-v1", JSON.stringify(next));
-    if (editingReviewId === id) setEditingReviewId("");
+    if (editingReviewId === id) resetReviewForm();
     showNotice("Practice review deleted");
   }
 
@@ -949,6 +958,8 @@ export default function Home() {
     setSessionTitle(`${focus} Practice`);
     setLoadedBlocks(null);
     setLoadedPlanTitle("");
+    setNotes("");
+    resetReviewForm();
     updateSession(window.localStorage, id, { title: `${focus} Practice`, date });
     showNotice("New session started");
   }
@@ -1158,7 +1169,7 @@ export default function Home() {
             {season.stage === "water" && <p className="season-detail">{season.plan.theme}. Suggested focus: <b>{season.plan.focus}</b>. Planned rate: {season.plan.rate} spm (race pace {RACE_PACE_SPM}).</p>}
             {season.stage === "foundation" && <p className="season-detail">Paddlers train on their own with the <a href={WINTER_PROGRAM.url} rel="noopener noreferrer" target="_blank">{WINTER_PROGRAM.name}</a>.{season.testWeek ? " Club fitness test week." : ""} Water week 1 starts in {Math.ceil(season.daysToWater / 7)} weeks.</p>}
             {(season.stage === "water" || season.stage === "foundation" || season.stage === "pre-season") && season.nextFestival && <p className="season-detail">Next festival: <b>{season.nextFestival.name}</b>, {formatFestivalDates(season.nextFestival)}{season.nextFestival.tentative ? " (date estimated)" : ""} · {season.nextFestival.underway ? "racing now" : season.nextFestival.daysAway < 7 ? `in ${season.nextFestival.daysAway} day${season.nextFestival.daysAway === 1 ? "" : "s"}` : `in ${season.nextFestival.weeksAway} week${season.nextFestival.weeksAway === 1 ? "" : "s"}`}</p>}
-            {season.stage === "water" && <button className="season-apply" onClick={applySeasonCalendar} type="button">Use this week&apos;s focus and festival timing</button>}
+            {season.stage === "water" && <button className="season-apply" onClick={applySeasonCalendar} type="button">Use this week&apos;s focus rate and festival timing</button>}
           </section>
 
           <div className="festival-card">
@@ -1275,16 +1286,17 @@ export default function Home() {
 
       <section className="practice-review" aria-labelledby="practice-review-title">
         <div className="review-heading"><div><p className="eyebrow">Close the loop</p><h2 id="practice-review-title">60-second post-practice review</h2><p>Record what happened so the next practice reflects evidence, not memory.</p></div><span>{reviews.length} saved</span></div>
+        {editingReview && <p className="review-editing">Editing the review of <b>{editingReview.sessionTitle}</b>, {editingReview.sessionDate}. The practice you are planning does not change.</p>}
         <div className="review-grid">
           <label><span>Outcome</span><select onChange={(event) => setReviewStatus(event.target.value as ReviewStatus)} value={reviewStatus}><option value="completed">Completed as planned</option><option value="modified">Modified</option><option value="skipped">Skipped</option></select></label>
           <label><span>Actual RPE</span><input min="1" max="10" onChange={(event) => setActualRpe(Number(event.target.value))} type="number" value={actualRpe} /></label>
           <label><span>Conditions / changes</span><input onChange={(event) => setReviewConditions(event.target.value)} placeholder="Wind, attendance, shortened set…" value={reviewConditions} /></label>
           <label><span>Issue to revisit</span><input onChange={(event) => setRevisit(event.target.value)} placeholder="Leave blank if the quality held" value={revisit} /></label>
-          <label><span>Drill reviewed</span><select onChange={(event) => setDrillUsed(event.target.value)} value={drillUsed}><option value="">None selected</option>{session.filter((block) => block.id.startsWith("drill-")).map((block) => <option key={block.id} value={block.detail}>{block.detail}</option>)}</select></label>
+          <label><span>Drill reviewed</span><select onChange={(event) => setDrillUsed(event.target.value)} value={drillUsed}><option value="">None selected</option>{drillUsed && !session.some((block) => block.id.startsWith("drill-") && block.detail === drillUsed) && <option value={drillUsed}>{drillUsed}</option>}{session.filter((block) => block.id.startsWith("drill-")).map((block) => <option key={block.id} value={block.detail}>{block.detail}</option>)}</select></label>
           <label><span>Drill effectiveness</span><select disabled={!drillUsed} onChange={(event) => setDrillEffectiveness(event.target.value ? Number(event.target.value) : null)} value={drillEffectiveness ?? ""}><option value="">Not rated</option><option value="1">1 — Did not help</option><option value="2">2 — Limited change</option><option value="3">3 — Useful</option><option value="4">4 — Clear improvement</option><option value="5">5 — Strong correction</option></select></label>
         </div>
         <button className="review-save" onClick={saveReview} type="button">{editingReviewId ? "Update practice review" : "Save practice review"}</button>
-        {editingReviewId && <button className="review-cancel" onClick={() => { setEditingReviewId(""); setReviewConditions(""); setRevisit(""); setDrillUsed(""); setDrillEffectiveness(null); }} type="button">Cancel editing</button>}
+        {editingReviewId && <button className="review-cancel" onClick={resetReviewForm} type="button">Cancel editing</button>}
         {reviews.length > 0 && <div className="review-history"><h3>Recent reviews</h3>{[...reviews].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 6).map((review) => <article key={review.id}><div><strong>{review.sessionTitle}</strong><span>{review.sessionDate} · {review.focus} · {review.status} · RPE {review.actualRpe}</span>{review.revisit && <small>Revisit: {review.revisit}</small>}</div><div><button onClick={() => editReview(review)} type="button">Edit</button><button onClick={() => deleteReview(review.id)} type="button">Delete</button></div></article>)}</div>}
       </section>
 

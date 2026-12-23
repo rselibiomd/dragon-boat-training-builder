@@ -55,6 +55,15 @@ export function updateSession(storage: Storage, id: string, patch: Partial<Coach
   return next[0];
 }
 
+// Saves a review onto its own session without making that session the active one.
+export function attachReview(storage: Storage, id: string, review: unknown, conditions: string) {
+  const sessions = readSessions(storage);
+  if (!sessions.some((session) => session.id === id)) return false;
+  const next = sessions.map((session) => session.id === id ? { ...session, review, conditions, updatedAt: new Date().toISOString() } : session);
+  storage.setItem(SESSION_STORE_KEY, JSON.stringify(next));
+  return true;
+}
+
 export function migrateLegacySession(storage: Storage) {
   const existing = readSessions(storage);
   const storedId = storage.getItem(ACTIVE_SESSION_ID_KEY);
