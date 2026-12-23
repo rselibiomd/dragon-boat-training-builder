@@ -631,6 +631,41 @@ input[type="range"] {
   width: 100%;
 }
 
+.season-detail {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 6px 0 0;
+}
+
+.season-detail b,
+.season-detail a {
+  color: var(--text);
+}
+
+.season-detail a {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.season-apply {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  width: 100%;
+}
+
+.season-apply:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .range-labels {
   color: #708398;
   display: flex;
