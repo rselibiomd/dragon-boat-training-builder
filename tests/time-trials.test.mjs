@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { SHEET_COLUMNS, formatTime, localDay, metresPerStroke, parseTime, parseTrials, per100, previousTrial, trialsAsCsv, trialsForPasting } from "../app/time-trials.ts";
+import { SHEET_COLUMNS, formatTime, metresPerStroke, parseTime, parseTrials, per100, previousTrial, trialsAsCsv, trialsForPasting } from "../app/time-trials.ts";
+import { localDay } from "../app/session-store.ts";
 
 const trial = (patch = {}) => ({ id: "a", date: "2027-05-08", checkpoint: "Early", crew: "Performance", boat: "Full boat", distance: 200, seconds: 60, rate: 60, conditions: "Calm", coach: "Coach", notes: "", ...patch });
 
@@ -49,4 +50,10 @@ test("the default date is the local day", () => {
 test("restoring an older backup keeps time trials and stroke reviews", async () => {
   const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
   assert.match(page, /\[TIME_TRIALS_KEY, STROKE_REVIEWS_KEY\]\.filter\(\(key\) => !\(key in data\)\)/);
+});
+
+test("no default date is taken from UTC", async () => {
+  for (const file of ["app/page.tsx", "app/boat-planner-core.tsx", "app/session-store.ts", "public/stroke-review-bridge.js"]) {
+    assert.doesNotMatch(await readFile(new URL(`../${file}`, import.meta.url), "utf8"), /toISOString\(\)\.slice\(0, 10\)/, file);
+  }
 });

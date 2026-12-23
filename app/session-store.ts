@@ -15,6 +15,11 @@ export type CoachSessionRecord = {
   coachNotes?: string;
 };
 
+// The coach's own calendar day. toISOString() uses UTC, which is already tomorrow on an Ontario evening.
+export function localDay(now = new Date()) {
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+}
+
 export function newSessionId() {
   return `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -35,7 +40,7 @@ export function mergeSession(sessions: CoachSessionRecord[], id: string, patch: 
   const next: CoachSessionRecord = {
     id,
     title: patch.title ?? current?.title ?? "Practice session",
-    date: patch.date ?? current?.date ?? new Date().toISOString().slice(0, 10),
+    date: patch.date ?? current?.date ?? localDay(),
     updatedAt: new Date().toISOString(),
     ...current,
     ...patch,
@@ -76,7 +81,7 @@ export function migrateLegacySession(storage: Storage) {
   const training = legacyTraining && typeof legacyTraining === "object" ? legacyTraining as Record<string, unknown> : {};
   updateSession(storage, id, {
     title: String(training.title ?? "Practice session"),
-    date: String(training.sessionDate ?? new Date().toISOString().slice(0, 10)),
+    date: String(training.sessionDate ?? localDay()),
     training: legacyTraining,
     boatPlan: legacyBoat,
     coachNotes: String(training.notes ?? ""),

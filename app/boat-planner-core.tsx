@@ -4,7 +4,7 @@ import { ChangeEvent, DragEvent, PointerEvent as ReactPointerEvent, useEffect, u
 import type { ConsoleTheme } from "./page";
 import { allocateBoatUnits, calculateTrim, evaluateEventEligibility, evidenceConfidence, validateSeatAssignments } from "./boat-intelligence-core";
 import type { PrintExportFormat } from "./print-export";
-import { updateSession } from "./session-store";
+import { localDay, updateSession } from "./session-store";
 
 type Side = "L" | "R" | "Either";
 type Position = "Front" | "Middle" | "Back" | "Any";
@@ -726,7 +726,7 @@ export default function BoatPlanner({ theme, onThemeChange, sessionTitle, sessio
   const [printOpen, setPrintOpen] = useState(false);
   const [printVariant, setPrintVariant] = useState<BoatPrintVariant | null>(null);
   const [exportingPrint, setExportingPrint] = useState<PrintExportFormat | null>(null);
-  const [printDate, setPrintDate] = useState(new Date().toISOString().slice(0, 10));
+  const [printDate, setPrintDate] = useState(() => localDay());
   const [printNotes, setPrintNotes] = useState("");
   const [boatDisplay, setBoatDisplay] = useState<BoatDisplay>("planner");
   const [lineupSnapshot, setLineupSnapshot] = useState<LineupSnapshot | null>(null);
@@ -1332,7 +1332,7 @@ export default function BoatPlanner({ theme, onThemeChange, sessionTitle, sessio
   }
 
   function openPrintOptions() {
-    setPrintDate(sessionDate || new Date().toISOString().slice(0, 10));
+    setPrintDate(sessionDate || localDay());
     setPrintOpen(true);
   }
 

@@ -22,10 +22,6 @@ export const SHEET_COLUMNS = ["Date", "Checkpoint", "Crew or paddler", "Boat or 
 const text = (value: unknown) => typeof value === "string" ? value : "";
 const positive = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value > 0;
 
-export function localDay(now = new Date()) {
-  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-}
-
 // Accepts 58.4 or 1:02.5 and returns seconds.
 export function parseTime(value: string) {
   const match = /^(?:(\d{1,2}):([0-5]?\d(?:\.\d+)?)|(\d+(?:\.\d+)?))$/.exec(value.trim().replace(",", "."));
