@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Icon from "./icons";
+import LakeScene from "./lake-scene";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
+
+const TOOLS = [
+  { id: "stroke", icon: "stroke", name: "Stroke Review", summary: "Review paddler video, mark the stroke phases and write clear feedback." },
+  { id: "training", icon: "practice", name: "Training Builder", summary: "Plan a complete practice around the season, the crew and what you are seeing." },
+  { id: "boats", icon: "boat", name: "Boat Planner", summary: "Seat the crew by side, weight and role, then print the lineup." },
+] as const;
 
 const STROKE_REVIEW_PATH = "/dragonboat-stroke-coach/";
 
@@ -133,65 +141,37 @@ export default function CoachToolsShell() {
   return (
     <>
       <div className={`coach-tools-home ${open ? "open" : ""}`} aria-hidden={!open}>
+        <header className="coach-tools-hero">
+          <LakeScene />
+          <div className="coach-tools-hero-copy">
+            <p>Kingston Dragonboat Club</p>
+            <h1>Coach Tools</h1>
+          </div>
+          {!standalone && (
+            <button className="coach-tools-install" type="button" onClick={installApp}>
+              Install app
+            </button>
+          )}
+        </header>
         <div className="coach-tools-home-inner">
-          <header className="coach-tools-home-header">
-            <div className="coach-tools-brand">
-              <div>
-                <p>KINGSTON DRAGON BOAT CLUB</p>
-                <h1>KDBC Coach Tools</h1>
-                <span>Review technique, build the practice, and organize the boat from one coaching workspace.</span>
-              </div>
-            </div>
-            {!standalone && (
-              <button className="coach-tools-install" type="button" onClick={installApp}>
-                Install app
-              </button>
-            )}
-          </header>
-
+          {installMessage && <p className="coach-tools-install-message" role="status">{installMessage}</p>}
           <main className="coach-tools-launch-grid">
-            <button className="coach-tool-card stroke" type="button" onClick={() => openTool("stroke")}>
-              <span className="coach-tool-index">01</span>
-              <div className="coach-tool-icon" aria-hidden="true">◫</div>
-              <div>
-                <p>TECHNIQUE</p>
-                <h2>Stroke Review</h2>
-                <span>Review paddler video, mark stroke phases, build feedback, export phase images, and send technical priorities into practice planning.</span>
-              </div>
-              <strong>Open Stroke Review →</strong>
-            </button>
-
-            <button className="coach-tool-card training" type="button" onClick={() => openTool("training")}>
-              <span className="coach-tool-index">02</span>
-              <div className="coach-tool-icon" aria-hidden="true">≋</div>
-              <div>
-                <p>PRACTICE</p>
-                <h2>Training Builder</h2>
-                <span>Build a complete session around stability, technique, endurance, power, speed, festival timing, and observed crew needs.</span>
-              </div>
-              <strong>Build a Practice →</strong>
-            </button>
-
-            <button className="coach-tool-card boat" type="button" onClick={() => openTool("boats")}>
-              <span className="coach-tool-index">03</span>
-              <div className="coach-tool-icon" aria-hidden="true">⌁</div>
-              <div>
-                <p>CREW</p>
-                <h2>Boat Planner</h2>
-                <span>Build and save a clear race or practice lineup with seat assignments, sides, spares, and printable crew views.</span>
-              </div>
-              <strong>Plan the Boat →</strong>
-            </button>
+            {TOOLS.map((tool) => (
+              <button className="coach-tool-card" key={tool.id} type="button" onClick={() => openTool(tool.id)}>
+                <span className="coach-tool-icon"><Icon name={tool.icon} /></span>
+                <span className="coach-tool-copy">
+                  <strong>{tool.name}</strong>
+                  <span>{tool.summary}</span>
+                </span>
+                <Icon name="arrow" />
+              </button>
+            ))}
           </main>
-
           <section className="coach-tools-flow" aria-label="KDBC coaching workflow">
-            <span>COACHING FLOW</span>
-            <div><b>Review</b><i>→</i><b>Prioritize</b><i>→</i><b>Train</b><i>→</i><b>Organize</b></div>
-            <p>Fix the biggest limiter first. Build stability and technique before endurance, power, and speed. Timing stays a quality standard throughout.</p>
+            <h2>Fix the biggest limiter first</h2>
+            <p>Build stability and technique before endurance, power and speed. Timing stays a quality standard throughout.</p>
           </section>
-
-          {installMessage && <p className="coach-tools-install-message">{installMessage}</p>}
-          <footer className="coach-tools-home-footer">Device-first coaching tools · KDBC 2026</footer>
+          <footer className="coach-tools-home-footer">Your reviews, practices and rosters stay in this browser.</footer>
         </div>
       </div>
 
@@ -209,12 +189,6 @@ export default function CoachToolsShell() {
             allowFullScreen
           />
         </div>
-      )}
-
-      {!open && !strokeOpen && (
-        <button className="coach-tools-home-return" type="button" onClick={openHome} aria-label="Open KDBC Coach Tools home">
-          Coach Tools
-        </button>
       )}
     </>
   );

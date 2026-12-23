@@ -34,7 +34,7 @@
   border-radius: 999px;
   color: var(--muted);
   flex: 0 0 auto;
-  font-size: 0.78rem;
+  font-size: .82rem;
   font-weight: 700;
   padding: 7px 10px;
 }
@@ -66,7 +66,7 @@
 
 .coach-prep-stats span {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: .8rem;
   margin-top: 5px;
 }
 
@@ -96,7 +96,7 @@
   border-radius: 50%;
   display: inline-flex;
   flex: 0 0 22px;
-  font-size: 0.78rem;
+  font-size: .82rem;
   font-weight: 800;
   height: 22px;
   justify-content: center;
@@ -170,7 +170,7 @@
 
 .coach-prep-note {
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: .8rem;
 }
 
 .theme-dark .coach-prep-card {

@@ -2,7 +2,6 @@
 .brand-logo-frame,
 .brand-logo,
 .kdbc-logo,
-.coach-tools-brand img,
 .brand-button img,
 img[src*="kdbc-logo"],
 img[src*="Kingston-Dragon-Boat"]{
@@ -16,13 +15,3 @@ img[src*="Kingston-Dragon-Boat"]{
   border:0!important;
 }
 
-.brand,
-.brand-lockup,
-.coach-tools-brand{
-  gap:0!important;
-}
-
-.coach-tools-home-footer::after{
-  content:" · 1.5.1 Clean branding";
-  color:#8fd9ee;
-}

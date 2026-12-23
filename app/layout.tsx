@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import Script from "next/script";
 import CoachToolsShell from "./coach-tools-shell";
 import "./globals.css";
@@ -7,17 +7,14 @@ import "./coach-tools-shell.css";
 import "./no-logo.css";
 import "./boat-print.css";
 import "./boat-coach-prep.css";
+import "./look.css";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -51,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${archivo.variable} antialiased`}>
         <Script src={`${basePath}/stroke-review-bridge.js`} strategy="beforeInteractive" />
         {children}
         <CoachToolsShell />

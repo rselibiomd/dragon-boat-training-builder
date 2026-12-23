@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import BoatPlanner from "./boat-planner";
+import Icon from "./icons";
 import { DIAGNOSTICS, drillPools, sharedDrills, type Drill, type Focus } from "./drills";
 import type { PrintExportFormat } from "./print-export";
 import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, plannedRateCap, seasonContext, snapFestivalWeeks } from "./season-calendar";
@@ -828,23 +829,27 @@ export default function Home() {
   return (
     <main className={`app-shell theme-${theme} training-display-${trainingDisplay}`}>
       <header className="topbar">
-        <button className="brand brand-button" onClick={() => setModule("training")} type="button" aria-label="Dragon Boat Training Builder home">
+        <button className="brand brand-button" onClick={() => setModule("training")} type="button" aria-label="Coach Tools home">
           <span className="brand-logo-frame">
             <img className="brand-logo" src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/kdbc-logo.jpeg`} alt="Kingston Dragon Boat Club" />
           </span>
+          <Icon name="home" />
           <span className="brand-title">Coach Tools</span>
         </button>
         <nav className="module-nav" aria-label="Coach tools">
           <button className={module === "training" ? "active" : ""} onClick={() => setModule("training")} type="button">Training Builder</button>
           <button className={module === "boats" ? "active" : ""} onClick={() => setModule("boats")} type="button">Boat Planner</button>
         </nav>
-        {module === "training" ? <button className="saved-button" onClick={openLibrary} type="button" aria-label="Open saved practices"><span aria-hidden="true">▱</span> Saved practices</button> : <span className="device-badge">⌂ Device-only data</span>}
-        <div className="data-actions" aria-label="Device data controls">
+        {module === "training" ? <button className="saved-button" onClick={openLibrary} type="button" aria-label="Open saved practices"><Icon name="saved" /><span>Saved practices</span></button> : <span className="device-badge">Device-only data</span>}
+        <details className="data-menu">
+          <summary><Icon name="backup" /><span>Backup</span></summary>
+          <div className="data-actions" aria-label="Device data controls" onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>
           <button onClick={exportWorkspaceData} type="button">Export data</button>
           <button onClick={exportEncryptedWorkspaceData} type="button">Encrypted backup</button>
           <label>Restore<input accept="application/json,.json" onChange={importWorkspaceData} type="file" /></label>
-          <button onClick={clearPrivateData} type="button">Clear</button>
-        </div>
+          <button className="data-clear" onClick={clearPrivateData} type="button">Clear saved data</button>
+          </div>
+        </details>
         <div className="coach-avatar" title="Coach Nico" aria-label="Coach Nico">NS</div>
       </header>
 
@@ -1063,7 +1068,7 @@ export default function Home() {
         <div className="drawer-backdrop" onMouseDown={() => setLibraryOpen(false)}>
           <aside aria-modal="true" className="library-drawer" aria-label="Saved practices" onMouseDown={(event) => event.stopPropagation()} role="dialog">
             <div className="drawer-heading"><div><p className="eyebrow">This device</p><h2>Saved practices</h2></div><button aria-label="Close saved practices" autoFocus onClick={() => setLibraryOpen(false)} type="button">×</button></div>
-            {savedPlans.length === 0 ? <div className="empty-state"><span>▱</span><h3>No saved practices yet</h3><p>Save a session and it will appear here for quick reuse.</p></div> : (
+            {savedPlans.length === 0 ? <div className="empty-state"><span><Icon name="saved" /></span><h3>No saved practices yet</h3><p>Save a session and it will appear here for quick reuse.</p></div> : (
               <div className="saved-list saved-list-manage">{savedPlans.map((plan) => <article key={plan.id}><button onClick={() => loadPlan(plan)} type="button"><span><strong>{plan.title || `${normalizeFocus(plan.focus)} · ${plan.duration} min`}</strong><small>{plan.crew} crew · {plan.duration} min · {plan.savedAt}</small></span><b>Load →</b></button><div><button onClick={() => renamePlan(plan)} type="button">Rename</button><button onClick={() => duplicatePlan(plan)} type="button">Duplicate</button><button onClick={() => deletePlan(plan.id)} type="button">Delete</button></div></article>)}</div>
             )}
           </aside>

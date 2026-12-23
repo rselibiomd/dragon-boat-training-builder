@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kdbc-coach-tools-v18-local-dates';
+const CACHE_NAME = 'kdbc-coach-tools-v19-one-look';
 const APP_ROOT = '/dragon-boat-training-builder/';
 const CORE = [
   APP_ROOT,

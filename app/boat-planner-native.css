@@ -42,8 +42,6 @@
   color: var(--native-muted);
   font-size: .7rem;
   font-weight: 800;
-  letter-spacing: .09em;
-  text-transform: uppercase;
 }
 
 .native-squad-heading strong {
@@ -185,7 +183,7 @@
 
 .native-core-toggle small {
   color: var(--native-muted);
-  font-size: .72rem;
+  font-size: .8rem;
 }
 
 .native-squad-console input[type="checkbox"] {
@@ -217,7 +215,7 @@
 
 .native-lock-row small {
   color: var(--native-muted);
-  font-size: .75rem;
+  font-size: .8rem;
 }
 
 .native-message {
@@ -296,9 +294,7 @@
 
 .native-roster-table th {
   color: var(--native-muted);
-  font-size: .72rem;
-  text-transform: uppercase;
-  letter-spacing: .05em;
+  font-size: .8rem;
 }
 
 .native-roster-table td:first-child strong,
@@ -334,7 +330,7 @@
   border-radius: 999px;
   background: var(--native-surface-soft);
   color: var(--native-muted);
-  font-size: .74rem;
+  font-size: .8rem;
 }
 
 .native-role-chips label:has(input:checked) {
@@ -353,7 +349,7 @@
   gap: 6px;
   margin-top: 6px;
   color: var(--native-muted);
-  font-size: .76rem;
+  font-size: .8rem;
 }
 
 .native-reserve-grid {
@@ -406,7 +402,7 @@
 }
 
 .native-attendance {
-  font-size: .78rem;
+  font-size: .82rem;
   font-weight: 700;
 }
 
@@ -525,7 +521,7 @@
   border-radius: 6px;
   background: transparent;
   color: #91a8b9;
-  font-size: .78rem;
+  font-size: .82rem;
   font-weight: 680;
 }
 
@@ -542,7 +538,7 @@
   border-radius: 6px;
   background: #102c42;
   color: #eef5f9;
-  font-size: .78rem;
+  font-size: .82rem;
 }
 
 .app-shell.theme-dark .native-reserve-row button:hover:not(:disabled) {

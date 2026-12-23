@@ -25,8 +25,6 @@
   color: var(--muted);
   font-size: .7rem;
   font-weight: 800;
-  letter-spacing: .09em;
-  text-transform: uppercase;
 }
 
 .native-mode-bar strong {
@@ -65,12 +63,7 @@
   outline-offset: 2px;
 }
 
-.native-mode-bar.is-roster-mode {
-  border-left: 4px solid var(--coral);
-}
-
 .native-mode-bar.is-squad-mode {
-  border-left: 4px solid var(--coral);
   margin-bottom: 8px;
 }
 
