@@ -6,7 +6,7 @@ import type { PrintExportFormat } from "./print-export";
 import { RACE_PACE_SPM, SEASON_YEAR, WINTER_PROGRAM, formatFestivalDates, plannedRateCap, seasonContext, snapFestivalWeeks } from "./season-calendar";
 import TimeTrialsPanel from "./time-trials-panel";
 import { STROKE_REVIEWS_KEY, TIME_TRIALS_KEY } from "./time-trials";
-import { attachReview, DATA_SCHEMA_VERSION, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
+import { attachReview, DATA_SCHEMA_VERSION, localDay, migrateLegacySession, newSessionId, updateSession, validateBackupData } from "./session-store";
 
 type Focus = "Stability" | "Technique" | "Endurance" | "Power" | "Speed";
 type LegacyFocus = "Connection" | "Timing";
@@ -618,13 +618,13 @@ export default function Home() {
   const [printVariant, setPrintVariant] = useState<TrainingPrintVariant | null>(null);
   const [exportingPrint, setExportingPrint] = useState<PrintExportFormat | null>(null);
   const [printTitle, setPrintTitle] = useState("Stability Practice");
-  const [printDate, setPrintDate] = useState(new Date().toISOString().slice(0, 10));
+  const [printDate, setPrintDate] = useState(() => localDay());
   const [trainingDisplay, setTrainingDisplay] = useState<TrainingDisplay>("builder");
   const [theme, setTheme] = useState<ConsoleTheme>("light");
   const [loadedBlocks, setLoadedBlocks] = useState<SessionBlock[] | null>(null);
   const [loadedPlanTitle, setLoadedPlanTitle] = useState("");
   const [sessionTitle, setSessionTitle] = useState("Stability Practice");
-  const [sessionDate, setSessionDate] = useState(new Date().toISOString().slice(0, 10));
+  const [sessionDate, setSessionDate] = useState(() => localDay());
   const [intervalPlan, setIntervalPlan] = useState<IntervalPlan>(() => defaultInterval("Stability", "Performance"));
   const [diagnosticKey, setDiagnosticKey] = useState("");
   const [pinnedDrill, setPinnedDrill] = useState<Drill | null>(null);
@@ -695,7 +695,7 @@ export default function Home() {
           setNotes(draft.notes ?? "");
           setIntervalPlan(draft.intervalPlan ?? defaultInterval(normalizedFocus, draft.crew));
           setSessionTitle(draft.title || `${normalizedFocus} Practice`);
-          setSessionDate(draft.sessionDate || new Date().toISOString().slice(0, 10));
+          setSessionDate(draft.sessionDate || localDay());
           if (draft.blocks?.length) {
             setLoadedBlocks(draft.blocks);
             setLoadedPlanTitle(draft.title || `${normalizedFocus} Practice`);
@@ -866,10 +866,10 @@ export default function Home() {
     setLoadedBlocks(plan.blocks ?? null);
     setLoadedPlanTitle(plan.title || `${normalizeFocus(plan.focus)} Practice`);
     setSessionTitle(plan.title || `${normalizeFocus(plan.focus)} Practice`);
-    setSessionDate(plan.sessionDate || new Date().toISOString().slice(0, 10));
+    setSessionDate(plan.sessionDate || localDay());
     setIntervalPlan(plan.intervalPlan ?? defaultInterval(normalizeFocus(plan.focus), plan.crew));
     setLibraryOpen(false);
-    updateSession(window.localStorage, nextSessionId, { title: plan.title || `${normalizeFocus(plan.focus)} Practice`, date: plan.sessionDate || new Date().toISOString().slice(0, 10), training: plan, coachNotes: plan.notes });
+    updateSession(window.localStorage, nextSessionId, { title: plan.title || `${normalizeFocus(plan.focus)} Practice`, date: plan.sessionDate || localDay(), training: plan, coachNotes: plan.notes });
     showNotice("Saved practice loaded");
   }
 
@@ -962,7 +962,7 @@ export default function Home() {
   function startNewSession() {
     const id = newSessionId();
     setSessionId(id);
-    const date = new Date().toISOString().slice(0, 10);
+    const date = localDay();
     setSessionDate(date);
     setSessionTitle(`${focus} Practice`);
     setLoadedBlocks(null);
@@ -1032,7 +1032,7 @@ export default function Home() {
   function exportWorkspaceData() {
     const keys = Object.keys(window.localStorage).filter((key) => key.startsWith("kdbc-") || key.startsWith("dragonboat-")).sort();
     const data = Object.fromEntries(keys.map((key) => [key, window.localStorage.getItem(key)]));
-    downloadJson(`kdbc-coach-tools-backup-${new Date().toISOString().slice(0, 10)}.json`, {
+    downloadJson(`kdbc-coach-tools-backup-${localDay()}.json`, {
       version: DATA_SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
       data,
@@ -1049,7 +1049,7 @@ export default function Home() {
     const keys = Object.keys(window.localStorage).filter(allowedBackupKey).sort();
     const data = Object.fromEntries(keys.map((key) => [key, window.localStorage.getItem(key) ?? ""]));
     const envelope = await encryptBackup(data, passphrase);
-    downloadJson(`kdbc-coach-tools-encrypted-${new Date().toISOString().slice(0, 10)}.json`, envelope);
+    downloadJson(`kdbc-coach-tools-encrypted-${localDay()}.json`, envelope);
     showNotice("Encrypted backup downloaded");
   }
 

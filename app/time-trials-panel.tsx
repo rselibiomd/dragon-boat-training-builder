@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CHECKPOINTS, TIME_TRIALS_KEY, formatTime, localDay, metresPerStroke, newestFirst, parseTime, parseTrials, per100, previousTrial, trialsAsCsv, trialsForPasting, type TimeTrial } from "./time-trials";
+import { CHECKPOINTS, TIME_TRIALS_KEY, formatTime, metresPerStroke, newestFirst, parseTime, parseTrials, per100, previousTrial, trialsAsCsv, trialsForPasting, type TimeTrial } from "./time-trials";
+import { localDay } from "./session-store";
 
 const emptyForm = () => ({ date: localDay(), checkpoint: "" as TimeTrial["checkpoint"], crew: "", boat: "Full boat", distance: "200", time: "", rate: "", conditions: "", coach: "", notes: "" });
 

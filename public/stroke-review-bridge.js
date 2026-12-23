@@ -4,6 +4,11 @@
   const ACTIVE_KEY = 'kdbc-active-session-v2';
   const PLANS_KEY = 'dragonboat-plans';
 
+  function localDay() {
+    const now = new Date();
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+  }
+
   function decodeFallback(value) {
     if (!value) return null;
     try {
@@ -109,7 +114,7 @@
       id: 'active-session',
       title: 'Stroke Review Technique Practice',
       savedAt: new Date().toISOString(),
-      sessionDate: new Date().toISOString().slice(0, 10),
+      sessionDate: localDay(),
       focus: 'Technique',
       duration,
       crew: 'Performance',
